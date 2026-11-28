@@ -496,11 +496,9 @@ module Invidious::Routes::API::V1::Videos
     end
 
     begin
-      timedtext_url = URI.parse("#{target_transcript.base_url}").request_target
-      timedtext_xml = YT_POOL.client &.get(timedtext_url).body
-
-      transcript = Invidious::Videos::Transcript.from_timedtext(
-        timedtext_xml, lang, auto_generated
+      vtt = Invidious::Videos::Transcript.fetch_vtt(id, target_transcript.name, env)
+      transcript = Invidious::Videos::Transcript.from_vtt(
+        vtt, lang, auto_generated, target_transcript.name
       )
     rescue ex : NotFoundException
       return Errors.error_json(404, ex)

@@ -157,6 +157,68 @@ module Invidious::Videos
       )
     end
 
+    def self.fetch_vtt(video_id : String, label : String, env : HTTP::Server::Context? = nil) : String
+      current_companion = env.try &.get?("current_companion").try &.as(Int32)
+      if current_companion.nil?
+        if companion_status = COMPANION_STATUS
+          community = companion_status.working_companions.community
+          current_companion = community.sample unless community.empty?
+        end
+      end
+      raise NotFoundException.new("Requested transcript does not exist") if current_companion.nil?
+
+      body = ""
+      COMPANION_POOL[current_companion].client do |wrapper|
+        companion_base_url = wrapper.companion.private_url.path
+        wrapper.client.get("#{companion_base_url}/api/v1/captions/#{video_id}?label=#{URI.encode_www_form(label)}") do |response|
+          body = response.body_io.gets_to_end if response.status_code == 200
+        end
+      end
+      body
+    end
+
+    def self.from_vtt(vtt : String, language_code : String, auto_generated : Bool, label : String = "")
+      lines = [] of TranscriptLine
+      last = ""
+
+      vtt.split(/\r?\n\r?\n/).each do |block|
+        rows = block.split(/\r?\n/)
+        index = rows.index(&.includes?("-->"))
+        next if index.nil?
+
+        times = rows[index].split("-->")
+        next if times.size < 2
+        start_ms = parse_vtt_time(times[0].strip)
+        end_ms = parse_vtt_time(times[1].strip.split(/\s+/)[0])
+
+        rows[(index + 1)..].each do |row|
+          text = HTML.unescape(row.gsub(/<[^>]*>/, "")).strip
+          next if text.empty? || text == last
+          lines << RegularLine.new(start_ms, end_ms, text)
+          last = text
+        end
+      end
+
+      if lines.empty?
+        raise NotFoundException.new("Requested transcript does not exist")
+      end
+
+      return Transcript.new(
+        lines: lines,
+        language_code: language_code,
+        auto_generated: auto_generated,
+        label: label.empty? ? language_code : label
+      )
+    end
+
+    private def self.parse_vtt_time(value : String) : Time::Span
+      parts = value.split(":")
+      seconds = parts.pop.to_f64? || 0.0
+      minutes = parts.pop?.try(&.to_i?) || 0
+      hours = parts.pop?.try(&.to_i?) || 0
+      hours.hours + minutes.minutes + seconds.seconds
+    end
+
     # Converts transcript lines to a WebVTT file
     #
     # This is used within Invidious to replace subtitles

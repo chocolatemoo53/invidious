@@ -206,11 +206,10 @@ module Invidious::Routes::Watch
       end
 
       begin
-        timedtext_url = URI.parse("#{target_transcript.base_url}").request_target
-        timedtext_xml = YT_POOL.client &.get(timedtext_url).body
+        vtt = Invidious::Videos::Transcript.fetch_vtt(video.id, target_transcript.name, env)
 
-        transcript = Invidious::Videos::Transcript.from_timedtext(
-          timedtext_xml,
+        transcript = Invidious::Videos::Transcript.from_vtt(
+          vtt,
           target_transcript.language_code,
           target_transcript.auto_generated,
           target_transcript.name,
