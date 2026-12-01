@@ -12,9 +12,10 @@ module Invidious::Routes::API::V1::Videos
     id = env.params.url["id"]
     region = env.params.query["region"]?
     proxy = {"1", "true"}.any? &.== env.params.query["local"]?
+    sabr = {"1", "true"}.any? &.== env.params.query["sabr"]?
 
     begin
-      video = get_video(id, region: region, env: env)
+      video = get_video(id, region: region, env: env, sabr: sabr)
     rescue ex : NotFoundException
       return Errors.error_json(404, ex)
     rescue ex

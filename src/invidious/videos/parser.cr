@@ -55,7 +55,7 @@ module Invidious::Videos::Parser
     }
   end
 
-  def extract_video_info(video_id : String, env : HTTP::Server::Context? = nil)
+  def extract_video_info(video_id : String, env : HTTP::Server::Context? = nil, sabr : Bool = false)
     next_channel = ::Channel(Hash(String, JSON::Any) | Exception).new(1)
     spawn do
       begin
@@ -66,7 +66,7 @@ module Invidious::Videos::Parser
     end
 
     # Fetch data from the player endpoint
-    player_response = YoutubeAPI.player(video_id: video_id, env: env)
+    player_response = YoutubeAPI.player(video_id: video_id, env: env, sabr: sabr)
 
     if player_response.nil?
       return

@@ -132,7 +132,7 @@ module Invidious::Routes::Embed
     subscriptions ||= [] of String
 
     begin
-      video = get_video(id, region: params.region)
+      video = get_video(id, region: params.region, sabr: params.sabr)
     rescue ex : NotFoundException
       return Errors.error_template(404, ex)
     rescue ex

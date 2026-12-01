@@ -99,6 +99,7 @@ struct ConfigPreferences
   property vr_mode : Bool = true
   property show_nick : Bool = true
   property save_player_pos : Bool = false
+  property sabr : Bool = false
   @[YAML::Field(ignore: true)]
   property default_playlist : String? = nil
   property enable_dearrow : Bool = false

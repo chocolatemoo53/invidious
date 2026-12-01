@@ -305,10 +305,10 @@ struct Video
   predicate_bool upcoming, isUpcoming
 end
 
-def get_video(id, refresh = true, region = nil, force_refresh = false, env : HTTP::Server::Context? = nil)
-  return fetch_video(id, region, env) if env.try &.get?("companion_requested")
+def get_video(id, refresh = true, region = nil, force_refresh = false, env : HTTP::Server::Context? = nil, sabr = false)
+  return fetch_video(id, region, env, sabr) if env.try &.get?("companion_requested")
 
-  if (video = Invidious::Database::Videos.select(id)) && !region
+  if (video = Invidious::Database::Videos.select(id)) && !region && !sabr
     # If record was last updated over 10 minutes ago, or video has since premiered,
     # refresh (expire param in response lasts for 6 hours)
     if (refresh &&
@@ -317,7 +317,7 @@ def get_video(id, refresh = true, region = nil, force_refresh = false, env : HTT
        force_refresh ||
        video.schema_version != Video::SCHEMA_VERSION # cache control
       begin
-        video = fetch_video(id, region, env)
+        video = fetch_video(id, region, env, sabr)
         Invidious::Database::Videos.insert(video)
       rescue ex
         Invidious::Database::Videos.delete(id)
@@ -325,19 +325,19 @@ def get_video(id, refresh = true, region = nil, force_refresh = false, env : HTT
       end
     end
   else
-    video = fetch_video(id, region, env)
-    Invidious::Database::Videos.insert(video) if !region
+    video = fetch_video(id, region, env, sabr)
+    Invidious::Database::Videos.insert(video) if !region && !sabr
   end
 
   return video
 rescue DB::Error
   # Avoid common `DB::PoolRetryAttemptsExceeded` error and friends
   # Note: All DB errors inherit from `DB::Error`
-  return fetch_video(id, region, env)
+  return fetch_video(id, region, env, sabr)
 end
 
-def fetch_video(id, region, env)
-  info = Invidious::Videos::Parser.extract_video_info(video_id: id, env: env)
+def fetch_video(id, region, env, sabr = false)
+  info = Invidious::Videos::Parser.extract_video_info(video_id: id, env: env, sabr: sabr)
 
   if info.nil?
     raise InfoException.new("Invidious companion is not available. \

@@ -85,6 +85,10 @@ module Invidious::Routes::PreferencesRoute
     save_player_pos ||= "off"
     save_player_pos = save_player_pos == "on"
 
+    sabr = env.params.body["sabr"]?.try &.as(String)
+    sabr ||= "off"
+    sabr = sabr == "on"
+
     show_nick = env.params.body["show_nick"]?.try &.as(String)
     show_nick ||= "off"
     show_nick = show_nick == "on"
@@ -223,6 +227,7 @@ module Invidious::Routes::PreferencesRoute
       vr_mode:                     vr_mode,
       show_nick:                   show_nick,
       save_player_pos:             save_player_pos,
+      sabr:                        sabr,
       default_playlist:            default_playlist,
       search_privacy:              search_privacy,
       hidden_channels:             hidden_channels,

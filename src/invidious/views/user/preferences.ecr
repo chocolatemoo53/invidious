@@ -140,6 +140,11 @@
                 <input name="save_player_pos" id="save_player_pos" type="checkbox" <% if preferences.save_player_pos %>checked<% end %>>
             </div>
 
+            <div class="pure-control-group">
+                <label for="sabr"><%= I18n.translate(locale, "preferences_sabr_label") %></label>
+                <input name="sabr" id="sabr" type="checkbox" <% if preferences.sabr %>checked<% end %>>
+            </div>
+
             <% if user = env.get?("user").try &.as(User) %>
                 <% playlists = Invidious::Database::Playlists.select_user_created_playlists(user.email) %>
                 <div class="pure-control-group">

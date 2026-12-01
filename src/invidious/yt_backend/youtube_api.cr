@@ -457,14 +457,14 @@ module YoutubeAPI
   #
   # The requested data is a video ID (`v=` parameter).
   #
-  def player(video_id : String, env : HTTP::Server::Context?)
+  def player(video_id : String, env : HTTP::Server::Context?, sabr : Bool = false)
     # JSON Request data, required by Invidious Companion
     data = {
       "videoId" => video_id,
     }
 
     if CONFIG.invidious_companion.present?
-      return self._post_invidious_companion("/youtubei/v1/player", data, env)
+      return self._post_invidious_companion("/youtubei/v1/player", data, env, sabr)
     else
       return
     end
@@ -650,11 +650,13 @@ module YoutubeAPI
     endpoint : String,
     data : Hash,
     env : HTTP::Server::Context?,
+    sabr : Bool = false,
   ) : Hash(String, JSON::Any)
     headers = HTTP::Headers{
       "Content-Type"  => "application/json; charset=UTF-8",
       "Authorization" => "Bearer #{CONFIG.invidious_companion_key}",
     }
+    headers["x-companion-sabr"] = "1" if sabr
 
     # Logging
     LOGGER.debug("Invidious companion: Using endpoint: \"#{endpoint}\"")

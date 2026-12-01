@@ -53,7 +53,7 @@ module Invidious::Routes::Watch
     env.params.query.delete_all("listen")
 
     begin
-      video = get_video(id, region: params.region, env: env)
+      video = get_video(id, region: params.region, env: env, sabr: params.sabr)
     rescue ex : NotFoundException
       LOGGER.error("get_video not found: #{id} : #{ex.message}")
       return Errors.error_template(404, ex)
