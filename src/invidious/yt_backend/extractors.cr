@@ -65,6 +65,7 @@ private module Parsers
 
     def process(item : JSON::Any, author_fallback : AuthorFallback)
       if item_contents = (item["videoRenderer"]? || item["gridVideoRenderer"]?)
+        return nil if item_contents["badges"]?.try &.as_a.any? { |badge| badge.dig?("metadataBadgeRenderer", "style").try &.as_s == "BADGE_STYLE_TYPE_MEMBERS_ONLY" }
         return self.parse(item_contents, author_fallback)
       end
     end
@@ -716,11 +717,9 @@ private module Parsers
         # Contains the views of the video and the published time of the video.
         if (metadata_rows = metadata.dig?("metadata", "contentMetadataViewModel", "metadataRows").try &.as_a)
           metadata_rows.each do |row|
-            # To filter members only videos, they do not have metadataParts available.
-            # This videos are not hidden from the channel videos list.
             badges = row.dig?("badges").try &.as_a
             if badges.try &.any? { |item| item.dig?("badgeViewModel", "badgeStyle").try &.as_s == "BADGE_MEMBERS_ONLY" }
-              next
+              return nil
             end
 
             metadata_parts = row.dig?("metadataParts").try &.as_a
