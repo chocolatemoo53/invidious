@@ -44,11 +44,11 @@ RUN --mount=type=cache,target=/root/.cache/crystal \
     if [[ "${release}" == 1 ]] ; then \
         crystal build ./src/invidious.cr \
         --release -s -p -t --mcpu=x86-64-v2 \
-        --static --warnings all \
+        --static --warnings all -Dminified_player_dependencies \
         --link-flags "-lxml2 -llzma -no-pie" ${GCRY_FLAG}; \
     else \
         crystal build ./src/invidious.cr \
-        --static --warnings all \
+        --static --warnings all -Dminified_player_dependencies \
         --link-flags "-lxml2 -llzma -no-pie" ${GCRY_FLAG}; \
     fi
 
