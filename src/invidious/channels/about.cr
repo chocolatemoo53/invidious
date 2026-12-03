@@ -22,10 +22,14 @@ record AboutChannel,
 module Invidious::Channels::About
   extend self
 
+  ABOUT_CACHE_SECONDS = 1800
+
   def get_about_info(ucid) : AboutChannel
     begin
       # Fetch channel information from channel home page
-      initdata = YoutubeAPI.browse(browse_id: ucid, params: "")
+      initdata = Invidious::ResponseCache.fetch("channel_about:#{ucid}", ABOUT_CACHE_SECONDS) do
+        YoutubeAPI.browse(browse_id: ucid, params: "")
+      end
     rescue
       raise InfoException.new("Could not get channel info.")
     end

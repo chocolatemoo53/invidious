@@ -12,12 +12,13 @@ module Invidious::Routes::Channels
   end
 
   def self.videos(env)
+    sort_by = env.params.query["sort_by"]?.try &.downcase
+    prefetch = self.prefetch_videos(env, sort_by || "newest")
+
     data = self.fetch_basic_information(env)
     return data if !data.is_a?(Tuple)
 
     locale, user, subscriptions, continuation, ucid, channel = data
-
-    sort_by = env.params.query["sort_by"]?.try &.downcase
 
     if channel.auto_generated
       sort_by ||= "last"
@@ -53,6 +54,7 @@ module Invidious::Routes::Channels
         sort_by ||= "newest"
         sort_options = {"newest", "oldest", "popular"}
 
+        prefetch.try &.receive
         items, next_continuation = Channel::Tabs.get_60_videos(
           channel, continuation: continuation, sort_by: sort_by
         )
@@ -453,6 +455,23 @@ module Invidious::Routes::Channels
     else
       env.redirect "/channel/#{value}"
     end
+  end
+
+  private def self.prefetch_videos(env, sort_by : String) : ::Channel(Nil)?
+    ucid = env.params.url["ucid"]
+    return nil unless Invidious::ResponseCache.enabled?
+    return nil unless env.params.query["continuation"]?.nil? && ucid.starts_with?("UC")
+    done = ::Channel(Nil).new(1)
+    spawn do
+      begin
+        Channel::Tabs.prefetch_videos(ucid, sort_by)
+      rescue ex
+        LOGGER.debug("Channel videos prefetch failed for #{ucid}: #{ex.message}")
+      ensure
+        done.send(nil)
+      end
+    end
+    done
   end
 
   private def self.fetch_basic_information(env)

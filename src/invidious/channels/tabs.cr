@@ -32,19 +32,36 @@ module Invidious::Channel::Tabs
     return extract_items(initial_data, author, ucid)
   end
 
+  VIDEOS_CACHE_SECONDS = 600
+
+  def get_videos_cached(channel : AboutChannel, *, continuation : String? = nil, sort_by = "newest")
+    continuation ||= make_initial_videos_ctoken(channel.ucid, sort_by)
+    return extract_items(browse_videos_cached(continuation), channel.author, channel.ucid)
+  end
+
+  def prefetch_videos(ucid : String, sort_by : String)
+    browse_videos_cached(make_initial_videos_ctoken(ucid, sort_by))
+  end
+
+  private def browse_videos_cached(continuation : String)
+    Invidious::ResponseCache.fetch("channel_videos:#{continuation}", VIDEOS_CACHE_SECONDS) do
+      YoutubeAPI.browse(continuation: continuation)
+    end
+  end
+
   def get_60_videos(channel : AboutChannel, *, continuation : String? = nil, sort_by = "newest")
     if continuation.nil?
       # Fetch the first "page" of video
-      items, next_continuation = get_videos(channel, sort_by: sort_by)
+      items, next_continuation = get_videos_cached(channel, sort_by: sort_by)
     else
       # Fetch a "page" of videos using the given continuation token
-      items, next_continuation = get_videos(channel, continuation: continuation)
+      items, next_continuation = get_videos_cached(channel, continuation: continuation)
     end
 
     # If there is more to load, then load a second "page"
     # and replace the previous continuation token
     if !next_continuation.nil?
-      items_2, next_continuation = get_videos(channel, continuation: next_continuation)
+      items_2, next_continuation = get_videos_cached(channel, continuation: next_continuation)
       items.concat items_2
     end
 
