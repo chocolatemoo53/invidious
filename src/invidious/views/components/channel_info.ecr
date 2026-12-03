@@ -1,6 +1,6 @@
 <% if channel.banner %>
     <div class="h-box">
-        <img style="width:100%" src="/ggpht<%= URI.parse(channel.banner.not_nil!.gsub("=w1060-", "=w1280-")).request_target %>" alt="" />
+        <img style="width:100%" src="/ggpht<%= URI.parse(channel.banner.not_nil!.sub(/=w\d+-/, "=w1707-")).request_target %>" alt="" />
     </div>
 
     <div class="h-box">
@@ -11,7 +11,7 @@
 <div class="pure-g h-box flexible title">
     <div class="pure-u-1-2 flex-left flexible">
         <div class="channel-profile">
-            <img src="/ggpht<%= channel_profile_pic %>" alt="" />
+            <img src="/ggpht<%= channel_profile_pic.sub(/=s\d+-/, "=s176-") %>" alt="" />
             <div class="channel-name-pronouns">
                 <span class="channel-name"><%= author %></span><% if !channel.verified.nil? && channel.verified %>&nbsp;<i aria-hidden="true" class="icon ion ion-md-checkmark-circle"></i><span class="sr-only"><%= I18n.translate(locale, "generic_verified") %></span><% end %>
                 <% if !channel.pronouns.nil? %><br /><span class="channel-pronouns"><%= channel.pronouns %></span><% end %>
