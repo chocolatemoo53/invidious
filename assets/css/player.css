@@ -153,7 +153,7 @@ ul.vjs-menu-content::-webkit-scrollbar {
 .vjs-menu li.vjs-selected,
 .vjs-menu li.vjs-selected:focus,
 .vjs-menu li.vjs-selected:hover {
-  background-color: rgba(0, 182, 240, 0.75);
+  background-color: var(--Color1Hover);
 }
 
 /* Progress Bar */
@@ -168,11 +168,11 @@ ul.vjs-menu-content::-webkit-scrollbar {
 
 .video-js .vjs-slider:hover,
 .video-js button:hover {
-  color: rgba(0, 182, 240, 1);
+  color: var(--Color4);
 }
 
 .video-js.player-style-invidious .vjs-play-progress {
-  background-color: rgba(0, 182, 240, 1);
+  background-color: var(--Color1);
 }
 
 /* Overlay */

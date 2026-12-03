@@ -661,7 +661,7 @@ span > select {
   .no-theme summary:hover,
   .no-theme a:focus,
   .no-theme summary:focus {
-    color: #075A9E !important;
+    color: var(--Color6) !important;
   }
 
   .no-theme .pure-button-primary:hover,
@@ -674,13 +674,13 @@ span > select {
   }
 
   .no-theme .pure-button-secondary:not(.low-profile) {
-    color: #335d7a;
+    color: var(--Color1);
     background-color: #fff2;
   }
 
   .no-theme a,
   .no-theme .simulated_a {
-    color: #335d7a;
+    color: var(--Color1);
     text-decoration: none;
   }
 
@@ -708,7 +708,7 @@ span > select {
 .no-theme a:focus,
 .no-theme summary:hover,
 .no-theme summary:focus {
-  color: #075A9E !important;
+  color: var(--Color6) !important;
 }
 
 .no-theme .pure-button-primary,
@@ -825,8 +825,8 @@ body.dark-theme {
 .no-theme .pure-button-secondary:hover,
 .no-theme .pure-button-secondary:focus {
   color: #fff !important;
-  border-color: rgb(0, 182, 240) !important;
-  background-color: rgba(0, 182, 240, 1) !important;
+  border-color: var(--Color3) !important;
+  background-color: var(--Color1Hover) !important;
 }
 
 .no-theme .pure-button-secondary {
