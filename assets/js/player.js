@@ -356,6 +356,13 @@ class QualityMultiSelector extends videojs.getComponent('MenuButton') {
     this._autoSelected = true;
     this._selectedIndex = -1;
     this._updateSelectedMenuItem(0);
+    this._switchNow();
+  }
+
+  _switchNow() {
+    const vhs = this.player().tech(true).vhs;
+    const controller = vhs && vhs.playlistController_;
+    if (controller && controller.media()) controller.fastQualityChange_();
   }
 
   selectDashQuality(originalIndex) {
@@ -373,6 +380,7 @@ class QualityMultiSelector extends videojs.getComponent('MenuButton') {
     if (itemIndex !== -1) {
       this._updateSelectedMenuItem(itemIndex + 1);
     }
+    this._switchNow();
   }
 
   selectMp4Quality(index) {
