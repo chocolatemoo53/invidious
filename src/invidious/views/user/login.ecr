@@ -14,23 +14,23 @@
                             <input name="email" type="hidden" value="<%= HTML.escape(email) %>">
                         <% else %>
                             <label for="email"><%= I18n.translate(locale, "User ID") %> :</label>
-                            <input required class="pure-input-1" name="email" type="text" placeholder="<%= I18n.translate(locale, "User ID") %>">
+                            <input required class="pure-input-1" id="email" name="email" type="text" autocomplete="username" placeholder="<%= I18n.translate(locale, "User ID") %>">
                         <% end %>
 
                         <% if password %>
                             <input name="password" type="hidden" value="<%= HTML.escape(password) %>">
                         <% else %>
                             <label for="password"><%= I18n.translate(locale, "Password") %> :</label>
-                            <input required class="pure-input-1" name="password" type="password" placeholder="<%= I18n.translate(locale, "Password") %>">
+                            <input required class="pure-input-1" id="password" name="password" type="password" autocomplete="current-password" placeholder="<%= I18n.translate(locale, "Password") %>">
                         <% end %>
 
                         <% if captcha %>
-                            <img src='<%= captcha[:question] %>' style="width:50%"/>
+                            <img src='<%= captcha[:question] %>' alt="<%= I18n.translate(locale, "login_captcha_image") %>" style="width:50%"/>
                             <% captcha[:tokens].each_with_index do |token, i| %>
                                 <input type="hidden" name="token[<%= i %>]" value="<%= HTML.escape(token) %>">
                             <% end %>
                             <label for="answer"><%= I18n.translate(locale, "Time (h:mm:ss):") %></label>
-                            <input type="text" name="answer" type="text" placeholder="h:mm:ss">
+                            <input type="text" id="answer" name="answer" autocomplete="off" placeholder="h:mm:ss">
 
                             <button type="submit" name="action" value="signin" class="pure-button pure-button-primary">
                                 <%= I18n.translate(locale, "Register") %>

@@ -131,7 +131,7 @@ body a.channel-owner {
 #generic-error-message {
   font-size: 1rem;
   margin: 20px 0;
-  color: var(--Color1);
+  color: var(--Color1Text);
 }
 
 #watch-error {
@@ -148,7 +148,7 @@ body a.channel-owner {
   margin: -20px 0 20px 0;
   font-size: 1.15em;
   font-weight: bold;
-  color: var(--Color1);
+  color: var(--Color1Text);
 }
 
 #next-steps {
@@ -184,7 +184,7 @@ body a.channel-owner {
 }
 
 .feed-menu a {
-  color: var(--Color1) !important;
+  color: var(--Color1Text) !important;
 }
 
 .feed-menu-item {
@@ -888,7 +888,24 @@ hr {
 
 #descexpansionbutton,
 #music-desc-expansion {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  opacity: 0;
+}
+
+#descexpansionbutton:focus ~ label > a,
+#music-desc-expansion:focus + label > h3 {
+  outline: 2px solid var(--Color1);
+  outline-offset: 2px;
+}
+
+#descexpansionbutton:focus:not(:focus-visible) ~ label > a,
+#music-desc-expansion:focus:not(:focus-visible) + label > h3 {
+  outline: none;
 }
 
 #descexpansionbutton ~ div {
@@ -979,8 +996,9 @@ p,
 }
 
 :root {
-  --Color1: #C84F22;
-  --Color1Hover: rgba(200, 79, 34, 0.9);
+  --Color1: #BC4A20;
+  --Color1Hover: #B04824;
+  --Color1Text: #E0693C;
   --Color1Watched: rgba(200, 79, 34, 0.4);
   --Color2: #C2552C;
   --Color2Hover: rgba(194, 85, 44, 0.9);
@@ -1304,7 +1322,7 @@ body.light-theme {
 .light-theme a:not([data-id]) > .icon,
 .light-theme a:link:not(.pure-button):not(.channel-owner),
 .light-theme .simulated_a {
-  color: #5E81AC;
+  color: #4A6B91;
 }
 
 .light-theme a:hover,
@@ -1313,7 +1331,7 @@ body.light-theme {
 .light-theme a:not([data-id]) > .icon:hover,
 .light-theme a:link:not(.pure-button):not(.channel-owner):hover,
 .light-theme .simulated_a:hover {
-  color: rgba(94, 129, 172, 0.9) !important;
+  color: #3E5C80 !important;
 }
 
 .light-theme .pure-form input[type="color"],
@@ -1376,7 +1394,7 @@ body.light-theme {
 }
 
 .light-theme a.feed-menu-item.pure-menu-heading {
-  color: #5E81AC;
+  color: #4A6B91;
 }
 
 .light-theme a[href^="/watch?v="] p:not(.length):hover {
@@ -1395,11 +1413,11 @@ body.light-theme {
 }
 
 .light-theme p.channel-name {
-  color: #5E81AC;
+  color: #4A6B91;
 }
 
 .light-theme p.channel-name:hover {
-  color: rgba(94, 129, 172, 0.9);
+  color: #3E5C80;
 }
 
 .light-theme #filters-box {
@@ -2015,6 +2033,36 @@ hr {
 button.simulated_a {
   background: none;
   border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.backend-status-down {
+  color: #fd4848;
+}
+
+.backend-status-blocked {
+  color: #ddc338;
+}
+
+.backend-status-working {
+  color: #42ae3c;
+}
+
+.light-theme {
+  --Color1Text: #B04824;
+}
+
+.light-theme .backend-status-down {
+  color: #C62828;
+}
+
+.light-theme .backend-status-blocked {
+  color: #7A6100;
+}
+
+.light-theme .backend-status-working {
+  color: #2F7A2B;
 }
 
 .channel-profile > .channel-name-pronouns {

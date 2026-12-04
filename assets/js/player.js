@@ -1275,8 +1275,12 @@ function toggle_caption_opacity() {
 }
 
 addEventListener('keydown', function (e) {
-    if (e.target.tagName.toLowerCase() === 'input') {
-        // Ignore input when focus is on certain elements, e.g. form fields.
+    const target = e.target;
+    const tag = target.tagName.toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable) {
+        return;
+    }
+    if (target !== document.body && tag !== 'main' && !target.closest('.video-js')) {
         return;
     }
     // See https://github.com/ctd1500/videojs-hotkeys/blob/bb4a158b2e214ccab87c2e7b95f42bc45c6bfd87/videojs.hotkeys.js#L310-L313
