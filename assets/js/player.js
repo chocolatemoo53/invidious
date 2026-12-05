@@ -686,6 +686,7 @@ player.on('loadedmetadata', function () {
 });
 
 player.on('error', function () {
+    if (!player.error()) return;
     console.debug(`[VideoJS Debug] Playback cannot continue, error: ${player.error().code}`)
     if (video_data.params.quality === 'dash') return;
 
@@ -728,6 +729,75 @@ if (video_data.params.quality === 'dash') {
         errorInterval: 10
     });
 }
+
+(function () {
+    var switchKey = 'backend_switched_' + video_data.id;
+    var failures = 0;
+    var switching = false;
+    var hookedVhs = null;
+
+    function alreadySwitched() {
+        try {
+            return sessionStorage.getItem(switchKey) === '1';
+        } catch (e) {
+            return true;
+        }
+    }
+
+    function nextWorkingBackend() {
+        var links = Array.prototype.slice.call(document.querySelectorAll('a[href^="/switchbackend?companion_id="]'));
+        var current = links.findIndex(function (link) { return link.getAttribute('aria-current') === 'true'; });
+        if (current === -1) return null;
+        for (var i = 1; i < links.length; i++) {
+            var link = links[(current + i) % links.length];
+            if (link.querySelector('.backend-status-working')) return link;
+        }
+        return null;
+    }
+
+    function switchBackend() {
+        if (switching || alreadySwitched()) return;
+        var link = nextWorkingBackend();
+        if (!link) return;
+        var companionId = new URL(link.href).searchParams.get('companion_id');
+        var page = new URL(location.href);
+        var time = Math.floor(player.currentTime());
+        if (time > 0) page.searchParams.set('t', time);
+        try {
+            sessionStorage.setItem(switchKey, '1');
+        } catch (e) {
+            return;
+        }
+        switching = true;
+        location.href = '/switchbackend?companion_id=' + encodeURIComponent(companionId) +
+            '&referer=' + encodeURIComponent(page.pathname + page.search);
+    }
+
+    function failed() {
+        failures++;
+        if (failures >= 3) switchBackend();
+    }
+
+    function hookResponses() {
+        var tech = player.tech(true);
+        var vhs = tech && tech.vhs;
+        if (!vhs || !vhs.xhr || typeof vhs.xhr.onResponse !== 'function' || vhs === hookedVhs) return;
+        hookedVhs = vhs;
+        vhs.xhr.onResponse(function (request, error, response) {
+            var status = response ? response.statusCode : 0;
+            if (status === 403 || status >= 500) failed();
+            else if (status >= 200 && status < 300) failures = 0;
+        });
+    }
+
+    player.on('xhr-hooks-ready', hookResponses);
+    player.on('loadstart', hookResponses);
+
+    player.on('error', function () {
+        var error = player.error();
+        if (error && (error.code === MediaError.MEDIA_ERR_NETWORK || error.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED)) failed();
+    });
+})();
 
 /**
  * Function for add time argument to url

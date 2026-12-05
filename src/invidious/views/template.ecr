@@ -125,7 +125,7 @@
                         is_current_backend_host = host_backend == env.request.headers["Host"]
                         backend_name_prefix = CONFIG.backend_name_prefix + (index + 1).to_s
                         %>
-                            <a href="<%= scheme %>://<%= host_backend %><%= env.request.resource %>" style="<%= is_current_backend_host ? "text-decoration-line: underline;" : "" %> display: inline-block;">
+                            <a href="<%= scheme %>://<%= host_backend %><%= env.request.resource %>" <%= is_current_backend_host ? %(aria-current="true") : "" %> style="<%= is_current_backend_host ? "text-decoration-line: underline;" : "" %> display: inline-block;">
                                 <%= HTML.escape(backend_name_prefix) %> <%= HTML.escape(companion.note) %>
                                 <% backend_status = companions[index].status.to_s.downcase %>
                                 <span class="backend-status-<%= backend_status %>" aria-hidden="true">❚</span><span class="sr-only"><%= I18n.translate(locale, "backend_status_#{backend_status}") %></span>
@@ -142,7 +142,7 @@
                         next if companion.i2p_public_url.host.nil? && using_i2p
                         backend_name_prefix = CONFIG.backend_name_prefix + (index + 1).to_s
                         %>
-                            <a href="/switchbackend?companion_id=<%= index.to_s %>&referer=<%= current_page %>" style="<%= current_backend == index ? "text-decoration-line: underline;" : "" %> display: inline-block;">
+                            <a href="/switchbackend?companion_id=<%= index.to_s %>&referer=<%= current_page %>" <%= current_backend == index ? %(aria-current="true") : "" %> style="<%= current_backend == index ? "text-decoration-line: underline;" : "" %> display: inline-block;">
                                 <%= HTML.escape(backend_name_prefix) %> <%= HTML.escape(companion.note) %>
                                 <% backend_status = companions[index].status.to_s.downcase %>
                                 <span class="backend-status-<%= backend_status %>" aria-hidden="true">❚</span><span class="sr-only"><%= I18n.translate(locale, "backend_status_#{backend_status}") %></span>
