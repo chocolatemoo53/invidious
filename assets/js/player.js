@@ -733,6 +733,7 @@ if (video_data.params.quality === 'dash') {
 (function () {
     var switchKey = 'backend_switched_' + video_data.id;
     var failures = 0;
+    var playerErrors = 0;
     var switching = false;
     var hookedVhs = null;
 
@@ -795,7 +796,10 @@ if (video_data.params.quality === 'dash') {
 
     player.on('error', function () {
         var error = player.error();
-        if (error && (error.code === MediaError.MEDIA_ERR_NETWORK || error.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED)) failed();
+        if (error && (error.code === MediaError.MEDIA_ERR_NETWORK || error.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED)) {
+            playerErrors++;
+            if (playerErrors >= 2) switchBackend();
+        }
     });
 })();
 
