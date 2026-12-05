@@ -7,6 +7,7 @@
 <title><%= search_privacy ? "Search" : search_query %> - Invidious</title>
 <link rel="stylesheet" href="/css/search.css?v=<%= ASSET_COMMIT %>">
 <% end %>
+<h1 class="sr-only"><%= search_privacy ? I18n.translate(locale, "Search") : search_query %></h1>
 
 <!-- Search redirection and filtering UI -->
 <%= Invidious::Frontend::SearchFilters.generate(query.filters, query.text, query.page, locale) %>

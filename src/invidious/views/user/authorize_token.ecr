@@ -1,6 +1,7 @@
 <% content_for "header" do %>
 <title><%= I18n.translate(locale, "Token") %> - Invidious</title>
 <% end %>
+<h1 class="sr-only"><%= I18n.translate(locale, "Token") %></h1>
 
 <% if env.get? "access_token" %>
     <div class="pure-g h-box">

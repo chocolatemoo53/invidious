@@ -1,6 +1,6 @@
 var video_data = JSON.parse(document.getElementById('video_data').textContent);
 
-var spinnerHTML = '<h3 style="text-align:center"><div class="loading"><i aria-hidden="true" class="icon ion-ios-refresh"></i></div></h3>';
+var spinnerHTML = '<div role="status" style="text-align:center"><div class="loading"><i aria-hidden="true" class="icon ion-ios-refresh"></i></div><span class="sr-only">' + (video_data.loading_text || 'Loading…') + '</span></div>';
 var spinnerHTMLwithHR = spinnerHTML + '<hr>';
 var comments_sort = 'top';
 
@@ -12,13 +12,15 @@ String.prototype.supplant = function (o) {
 };
 
 function toggle_comments(event) {
-    var target = event.target;
-    var body = target.parentNode.parentNode.parentNode.children[1];
+    var target = event.target.closest('a');
+    var body = target.closest('div').parentNode.children[1];
     if (body.style.display === 'none') {
         target.textContent = '[ − ]';
+        target.setAttribute('aria-expanded', 'true');
         body.style.display = '';
     } else {
         target.textContent = '[ + ]';
+        target.setAttribute('aria-expanded', 'false');
         body.style.display = 'none';
     }
 }
@@ -36,6 +38,7 @@ function hide_youtube_replies(event) {
     target.onclick = show_youtube_replies;
     target.setAttribute('data-inner-text', inner_text);
     target.setAttribute('data-sub-text', sub_text);
+    target.setAttribute('aria-expanded', 'false');
 }
 
 function show_youtube_replies(event) {
@@ -51,6 +54,7 @@ function show_youtube_replies(event) {
     target.onclick = hide_youtube_replies;
     target.setAttribute('data-inner-text', inner_text);
     target.setAttribute('data-sub-text', sub_text);
+    target.setAttribute('aria-expanded', 'true');
 }
 
 function get_youtube_comments() {
@@ -89,20 +93,20 @@ function get_youtube_comments() {
         on200: function (response) {
             var commentInnerHtml = ' \
             <div> \
-                <h3> \
-                    <a href="javascript:void(0)">[ − ]</a> \
+                <h2 class="comments-heading"> \
+                    <a href="javascript:void(0)" role="button" aria-expanded="true" aria-controls="comments-body" aria-label="{commentsText}">[ − ]</a> \
                     {commentsText}  \
-                </h3> \
+                </h2> \
                 <b> \
                 '
                 if (video_data.comments_top_text) {
                     commentInnerHtml += comments_sort === 'top'
-                        ? ' {topText} | <a href="javascript:void(0)" data-sort="new">{newestText}</a>'
-                        : ' <a href="javascript:void(0)" data-sort="top">{topText}</a> | {newestText}';
+                        ? ' {topText} | <a href="javascript:void(0)" role="button" data-sort="new">{newestText}</a>'
+                        : ' <a href="javascript:void(0)" role="button" data-sort="top">{topText}</a> | {newestText}';
                 }
                 commentInnerHtml += ' </b> \
             </div> \
-            <div>{contentHtml}</div> \
+            <div id="comments-body">{contentHtml}</div> \
             <hr>'
             commentInnerHtml = commentInnerHtml.supplant({
                 contentHtml: response.contentHtml,
@@ -157,7 +161,14 @@ function get_youtube_replies(target, load_more, load_replies) {
             if (load_more) {
                 body = body.parentNode.parentNode;
                 body.removeChild(body.lastElementChild);
+                var countBefore = body.children.length;
                 body.insertAdjacentHTML('beforeend', response.contentHtml);
+                var firstNew = body.children[countBefore];
+                if (firstNew) {
+                    var focusTarget = firstNew.querySelector('a[href], button') || firstNew;
+                    if (focusTarget === firstNew) firstNew.setAttribute('tabindex', '-1');
+                    focusTarget.focus();
+                }
             } else {
                 body.removeChild(body.lastElementChild);
 
@@ -166,6 +177,8 @@ function get_youtube_replies(target, load_more, load_replies) {
                 p.appendChild(a);
 
                 a.href = 'javascript:void(0)';
+                a.setAttribute('role', 'button');
+                a.setAttribute('aria-expanded', 'true');
                 a.onclick = hide_youtube_replies;
                 a.setAttribute('data-sub-text', video_data.hide_replies_text);
                 a.setAttribute('data-inner-text', video_data.show_replies_text);
@@ -176,6 +189,7 @@ function get_youtube_replies(target, load_more, load_replies) {
 
                 body.appendChild(p);
                 body.appendChild(div);
+                a.focus();
             }
         },
         onNon200: function (xhr) {

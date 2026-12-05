@@ -22,7 +22,7 @@
                 player.currentTime(time);
                 // The player_html5_api element is the Video.JS player ID.
                 document.getElementById('player_html5_api').scrollIntoView({
-                  behavior: 'smooth',
+                  behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
                   block: 'start'
                 });
                 player.play();
@@ -133,6 +133,23 @@
 
     // Handle keypresses
     addEventListener('keydown', function (event) {
+        if (event.key !== ' ') return;
+        var t = event.target;
+        if (t && t.tagName === 'A' && t.getAttribute('role') === 'button') {
+            event.preventDefault();
+            t.click();
+        }
+    });
+
+    var shortcutsToggle = document.getElementById('single_key_shortcuts');
+    if (shortcutsToggle) {
+        shortcutsToggle.checked = helpers.singleKeyShortcutsEnabled();
+        shortcutsToggle.addEventListener('change', function () {
+            helpers.storage.set('single_key_shortcuts', shortcutsToggle.checked ? 'on' : 'off');
+        });
+    }
+
+    addEventListener('keydown', function (event) {
         // Ignore modifier keys
         if (event.ctrlKey || event.metaKey) return;
 
@@ -146,8 +163,7 @@
             if (!allowed.test(focused_type)) return;
         }
 
-        // Focus search bar on '/'
-        if (event.key === '/') {
+        if (event.key === '/' && !event.altKey && helpers.singleKeyShortcutsEnabled()) {
             document.getElementById('searchbox').focus();
             event.preventDefault();
         }

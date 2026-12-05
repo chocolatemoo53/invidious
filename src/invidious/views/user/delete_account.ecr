@@ -1,6 +1,7 @@
 <% content_for "header" do %>
 <title><%= I18n.translate(locale, "Delete account") %> - Invidious</title>
 <% end %>
+<h1 class="sr-only"><%= I18n.translate(locale, "Delete account") %></h1>
 
 <div class="h-box">
     <form class="pure-form pure-form-aligned" action="/delete_account?referer=<%= URI.encode_www_form(referer) %>" method="post">

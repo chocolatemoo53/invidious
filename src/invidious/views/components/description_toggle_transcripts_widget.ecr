@@ -1,6 +1,6 @@
 <% if captions %>
 <div class="description-widget description-show-transcript-widget">
-    <h4><%=HTML.escape(I18n.translate(locale, "video_description_toggle_transcript_widget_label"))%></h4>
+    <h2 class="description-widget-heading"><%=HTML.escape(I18n.translate(locale, "video_description_toggle_transcript_widget_label"))%></h2>
     <% if transcript %>
         <% hide_transcripts_param = env.params.query.dup %>
         <% hide_transcripts_param.delete_all("show_transcripts") %>

@@ -1,6 +1,7 @@
 'use strict';
 var toggle_theme = document.getElementById('toggle_theme');
 toggle_theme.href = 'javascript:void(0)';
+toggle_theme.setAttribute('role', 'button');
 
 const STORAGE_KEY_THEME = 'dark_mode';
 const THEME_DARK = 'dark';

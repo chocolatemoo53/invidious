@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="en-US">
+<html lang="<%= locale %>">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= I18n.translate(locale, "JavaScript license information") %> - Invidious</title>
 </head>
 
 <body>
+<main>
     <h1><%= I18n.translate(locale, "JavaScript license information") %></h1>
     <table id="jslicense-labels1">
         <tr>
@@ -153,5 +155,6 @@
             <%-= {{row.id}} -%>
         <% {% end %} -%>
     </table>
+</main>
 </body>
 </html>

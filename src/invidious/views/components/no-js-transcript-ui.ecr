@@ -1,7 +1,7 @@
 <section class="video-transcript">
-    <input id="transcript-toggle" type="checkbox" class="transcript-toggle-input" hidden>
+    <input id="transcript-toggle" type="checkbox" class="transcript-toggle-input sr-only">
     <label for="transcript-toggle" class="transcript-toggle-header">
-        <h3><%=I18n.translate(locale, "transcript_widget_title")%></h3>
+        <span class="transcript-toggle-title"><%=I18n.translate(locale, "transcript_widget_title")%></span>
         <span aria-hidden="true" class="icon ion-ios-arrow-down transcript-arrow"></span>
     </label>
     <div class="transcript-body">
@@ -14,7 +14,7 @@
               transcript.lines.each do | line |
             %>
                 <% if line.is_a? Invidious::Videos::Transcript::HeadingLine %>
-                    <div class="transcript-title-line"> <h4> <%= line.line %> </h4> </div>
+                    <div class="transcript-title-line"> <h3> <%= line.line %> </h3> </div>
                 <% else %>
                     <% jump_time = line.start_ms.total_seconds.to_s %>
                     <% transcript_time_url_param["t"] = jump_time %>

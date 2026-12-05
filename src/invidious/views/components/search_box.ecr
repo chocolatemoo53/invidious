@@ -3,11 +3,12 @@
 %>
 
 <% if search_privacy %>
-<form class="pure-form" action="/search" method="post">
+<form class="pure-form" role="search" action="/search" method="post">
 <% else %>
-<form class="pure-form" action="/search" method="get">
+<form class="pure-form" role="search" action="/search" method="get">
 <% end %>
 	<fieldset>
+		<label for="searchbox" class="sr-only"><%= I18n.translate(locale, "search") %></label>
 		<input type="search" id="searchbox" autocorrect="off"
 		autocapitalize="none" spellcheck="false" <% if autofocus %>autofocus<% end %>
 		name="q" placeholder="<%= I18n.translate(locale, "search") %>"

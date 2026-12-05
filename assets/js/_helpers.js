@@ -194,6 +194,10 @@ window.helpers = window.helpers || {
      * Universal storage, stores and returns JS objects. Uses inside localStorage or cookies
      * @type {invidiousStorage}
      */
+    singleKeyShortcutsEnabled: function () {
+        return helpers.storage.get('single_key_shortcuts') !== 'off';
+    },
+
     storage: (function () {
         // access to localStorage throws exception in Tor Browser, so try is needed
         let localStorageIsUsable = false;

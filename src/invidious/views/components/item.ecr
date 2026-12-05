@@ -9,7 +9,7 @@
         <% case item when %>
         <% when SearchChannel %>
             <% if !thin_mode %>
-                <a tabindex="-1" href="/channel/<%= item.ucid %>">
+                <a tabindex="-1" aria-hidden="true" href="/channel/<%= item.ucid %>">
                     <center>
                         <img loading="lazy" style="width:56.25%" src="/ggpht<%= URI.parse(item.author_thumbnail).request_target.gsub(/=s\d+/, "=s176") %>" alt="" />
                     </center>
@@ -19,7 +19,7 @@
             <% end %>
 
             <div class="video-card-row flexible">
-                <div class="flex-left"><a href="/channel/<%= item.ucid %>">
+                <div class="flex-left" role="heading" aria-level="2"><a href="/channel/<%= item.ucid %>">
                     <p class="channel-name" dir="auto"><%= HTML.escape(item.author) %>
                         <%- if author_verified %>&nbsp;<i aria-hidden="true" class="icon ion ion-md-checkmark-circle"></i><span class="sr-only"><%= I18n.translate(locale, "generic_verified") %></span><% end -%>
                     </p>
@@ -29,10 +29,10 @@
             <% if !item.channel_handle.nil? %><p class="channel-name" dir="auto"><%= item.channel_handle %></p><% end %>
             <p><%= I18n.translate_count(locale, "generic_subscribers_count", item.subscriber_count, I18n::NumberFormatting::Separator) %></p>
             <% if !item.auto_generated && item.channel_handle.nil? %><p><%= I18n.translate_count(locale, "generic_videos_count", item.video_count, I18n::NumberFormatting::Separator) %></p><% end %>
-            <h5><%= item.description_html %></h5>
+            <div class="channel-description"><%= item.description_html %></div>
         <% when SearchHashtag %>
             <% if !thin_mode %>
-                <a tabindex="-1" href="<%= item.url %>">
+                <a tabindex="-1" aria-hidden="true" href="<%= item.url %>">
                     <center><img style="width:56.25%" src="/hashtag.svg" alt="" /></center>
                 </a>
             <%- else -%>
@@ -40,7 +40,7 @@
             <% end %>
 
             <div class="video-card-row">
-                <div class="flex-left"><a href="<%= item.url %>"><%= HTML.escape(item.title) %></a></div>
+                <h2 class="video-card-title flex-left" dir="auto"><a href="<%= item.url %>"><%= HTML.escape(item.title) %></a></h2>
             </div>
 
             <div class="video-card-row">
@@ -65,7 +65,7 @@
 
             <div class="thumbnail">
                 <%- if !thin_mode %>
-                    <a tabindex="-1" href="<%= link_url %>">
+                    <a tabindex="-1" aria-hidden="true" href="<%= link_url %>">
                         <img loading="lazy" class="thumbnail" src="<%= URI.parse(item.thumbnail || "/").request_target %>" alt="" />
                     </a>
                 <%- else -%>
@@ -78,7 +78,7 @@
             </div>
 
             <div class="video-card-row">
-                <a href="<%= link_url %>"><p dir="auto"><%= HTML.escape(item.title) %></p></a>
+                <h2 class="video-card-title" dir="auto"><a href="<%= link_url %>"><%= HTML.escape(item.title) %></a></h2>
             </div>
 
             <div class="video-card-row flexible">
@@ -129,7 +129,7 @@
 
             <div class="thumbnail">
                 <%- if !thin_mode -%>
-                    <a tabindex="-1" href="<%= link_url %>">
+                    <a tabindex="-1" aria-hidden="true" href="<%= link_url %>">
                         <img loading="lazy" class="thumbnail" src="/vi/<%= item.id %>/mqdefault.jpg" alt="" />
 
                         <% if item_watched %>
@@ -179,7 +179,7 @@
             </div>
 
             <div class="video-card-row">
-                <a href="<%= link_url %>"><p dir="auto"><%= HTML.escape(item.title) %></p></a>
+                <h2 class="video-card-title" dir="auto"><a href="<%= link_url %>"><%= HTML.escape(item.title) %></a></h2>
             </div>
 
             <div class="video-card-row flexible">

@@ -13,11 +13,11 @@ module Invidious::Frontend::Comments
           )
 
           replies_html = <<-END_HTML
-            <div id="replies" class="pure-g">
+            <div class="pure-g replies">
               <div class="pure-u-1-24"></div>
               <div class="pure-u-23-24">
                 <p>
-                  <a href="javascript:void(0)" data-continuation="#{child["replies"]["continuation"]}"
+                  <a href="javascript:void(0)" role="button" aria-expanded="false" data-continuation="#{child["replies"]["continuation"]}"
                     data-onclick="get_youtube_replies" data-load-replies>#{replies_count_text}</a>
                 </p>
               </div>
@@ -199,7 +199,7 @@ module Invidious::Frontend::Comments
           <div class="pure-g">
             <div class="pure-u-1">
               <p>
-                <a href="javascript:void(0)" data-continuation="#{comments["continuation"]}"
+                <a href="javascript:void(0)" role="button" data-continuation="#{comments["continuation"]}"
                   data-onclick="get_youtube_replies" data-load-more #{"data-load-replies" if is_replies}>#{I18n.translate(locale, "Load more")}</a>
               </p>
             </div>

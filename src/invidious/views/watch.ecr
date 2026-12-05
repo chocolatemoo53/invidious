@@ -117,23 +117,23 @@ we're going to need to do it here in order to allow for translations.
     </h1>
 
     <% if !video.is_listed %>
-        <h3>
+        <p class="watch-status">
             <i aria-hidden="true" class="icon ion-ios-unlock"></i> <%= I18n.translate(locale, "Unlisted") %>
-        </h3>
+        </p>
     <% end %>
 
     <% if video.reason %>
-        <h3>
+        <p class="watch-status">
             <%= video.reason %>
-        </h3>
+        </p>
     <% elsif video.premiere_timestamp.try &.> Time.utc %>
-        <h3>
+        <p class="watch-status">
             <%= video.premiere_timestamp.try { |t| I18n.translate(locale, "Premieres in `x`", recode_date((t - Time.utc).ago, locale)) } %>
-        </h3>
+        </p>
     <% elsif video.live_now %>
-        <h3>
+        <p class="watch-status">
             <%= video.premiere_timestamp.try { |t| I18n.translate(locale, "videoinfo_started_streaming_x_ago", recode_date((Time.utc - t).ago, locale)) } %>
-        </h3>
+        </p>
     <% end %>
 </div>
 
@@ -397,7 +397,7 @@ we're going to need to do it here in order to allow for translations.
 
                             <div class="thumbnail">
                                 <%- if !env.get("preferences").as(Preferences).thin_mode -%>
-                                    <a tabindex="-1" href="/watch?v=<%= rv["id"] %>&listen=<%= params.listen %>">
+                                    <a tabindex="-1" aria-hidden="true" href="/watch?v=<%= rv["id"] %>&listen=<%= params.listen %>">
                                         <img loading="lazy" class="thumbnail" src="/vi/<%= rv["id"] %>/mqdefault.jpg" alt="" />
                                     </a>
                                 <%- else -%>
@@ -412,10 +412,10 @@ we're going to need to do it here in order to allow for translations.
                             </div>
 
                             <div class="video-card-row">
-                                <a href="/watch?v=<%= rv["id"] %>&listen=<%= params.listen %>"><p dir="auto"><%= HTML.escape(rv["title"]) %></p></a>
+                                <h2 class="video-card-title" dir="auto"><a href="/watch?v=<%= rv["id"] %>&listen=<%= params.listen %>"><%= HTML.escape(rv["title"]) %></a></h2>
                             </div>
 
-                            <h5 class="pure-g">
+                            <div class="pure-g related-video-meta">
                                 <div class="pure-u-14-24">
                                     <% if !rv["ucid"].empty? %>
                                         <b style="width:100%"><a href="/channel/<%= rv["ucid"] %>"><%= rv["author"]? %><% if rv["author_verified"]? == "true" %>&nbsp;<i aria-hidden="true" class="icon ion ion-md-checkmark-circle"></i><span class="sr-only"><%= I18n.translate(locale, "generic_verified") %></span><% end %></a></b>
@@ -430,7 +430,7 @@ we're going to need to do it here in order to allow for translations.
                                         I18n.translate_count(locale, "generic_views_count", views, I18n::NumberFormatting::Short)
                                     %></b>
                                 </div>
-                            </h5>
+                            </div>
 
                             </div>
                         <% end %>

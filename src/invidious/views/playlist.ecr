@@ -7,7 +7,7 @@
 <% end %>
 
 <div class="h-box flexible title">
-    <div class="flex-left"><h3><%= title %></h3></div>
+    <div class="flex-left"><h1 class="page-title-h3"><%= title %></h1></div>
 
     <div class="flex-right button-container">
         <%- if playlist.is_a?(InvidiousPlaylist) && playlist.author == user.try &.email -%>

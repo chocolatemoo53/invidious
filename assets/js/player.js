@@ -1363,6 +1363,10 @@ addEventListener('keydown', function (e) {
     if (target !== document.body && tag !== 'main' && !target.closest('.video-js')) {
         return;
     }
+    const isCharacterKey = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
+    if (isCharacterKey && !target.closest('.video-js') && !helpers.singleKeyShortcutsEnabled()) {
+        return;
+    }
     // See https://github.com/ctd1500/videojs-hotkeys/blob/bb4a158b2e214ccab87c2e7b95f42bc45c6bfd87/videojs.hotkeys.js#L310-L313
     const isPlayerFocused = false
         || e.target === document.querySelector('.video-js')
@@ -1590,4 +1594,34 @@ player.ready(() => {
       this.player().playbackRate(newRate);
     };
   }
+});
+
+player.ready(function () {
+    var playerEl = player.el();
+    function isHidden(el) {
+        var cs = getComputedStyle(el);
+        return cs.display === 'none' || cs.visibility === 'hidden' || el.offsetParent === null;
+    }
+    playerEl.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        setTimeout(function () {
+            var active = document.activeElement;
+            if (!active || !playerEl.contains(active)) return;
+            var menu = active.closest('.vjs-menu');
+            if (!menu || !isHidden(menu)) return;
+            var wrapper = menu.parentElement;
+            var button = wrapper && (wrapper.tagName === 'BUTTON' ? wrapper : wrapper.querySelector(':scope > button'));
+            if (button) button.focus();
+        }, 0);
+    });
+    if (player.textTrackSettings) {
+        player.textTrackSettings.on('modalclose', function () {
+            setTimeout(function () {
+                var active = document.activeElement;
+                if (active && active !== document.body && playerEl.contains(active) && !isHidden(active)) return;
+                var captionsButton = playerEl.querySelector('.vjs-captions-button > button, button.vjs-captions-button, .vjs-subs-caps-button > button');
+                if (captionsButton) captionsButton.focus();
+            }, 0);
+        });
+    }
 });

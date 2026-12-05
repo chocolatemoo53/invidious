@@ -107,6 +107,8 @@
     "preferences_related_videos_label": "Show related videos: ",
     "preferences_annotations_label": "Show annotations by default: ",
     "preferences_extend_desc_label": "Automatically extend video description: ",
+    "preferences_single_key_shortcuts_label": "Single-key keyboard shortcuts anywhere on the page: ",
+    "preferences_single_key_shortcuts_description": "When off, single-key shortcuts (such as k, m, j, l and /) only work while the video player has focus. Saved in this browser.",
     "preferences_vr_mode_label": "Interactive 360 degree videos (requires WebGL): ",
     "preferences_category_visual": "Visual preferences",
     "preferences_region_label": "Content country: ",

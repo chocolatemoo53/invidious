@@ -4,6 +4,7 @@
 <title><%= title %> - Invidious</title>
 <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed/playlist/<%= plid %>" />
 <% end %>
+<h1 class="sr-only"><%= title %></h1>
 
 <form class="pure-form" action="/edit_playlist?list=<%= plid %>" method="post">
     <div class="h-box flexible">

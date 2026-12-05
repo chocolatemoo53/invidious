@@ -2,6 +2,7 @@
 <title><%= I18n.translate(locale, "Subscriptions") %> - Invidious</title>
 <link rel="alternate" type="application/rss+xml" title="RSS" href="/feed/private?token=<%= token %>" />
 <% end %>
+<h1 class="sr-only"><%= I18n.translate(locale, "Subscriptions") %></h1>
 
 <%= rendered "components/feed_menu" %>
 
