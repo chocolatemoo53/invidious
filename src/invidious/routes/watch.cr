@@ -50,6 +50,7 @@ module Invidious::Routes::Watch
     subscriptions ||= [] of String
 
     params = Invidious::Videos.process_video_params(env.params.query, preferences)
+    params = Invidious::Videos.prefer_dash_on_webkit(params, env.params.query, env.request.headers["User-Agent"]?)
     env.params.query.delete_all("listen")
 
     begin

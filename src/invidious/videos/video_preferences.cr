@@ -174,4 +174,13 @@ module Invidious::Videos
 
     return params
   end
+
+  def prefer_dash_on_webkit(params : VideoPreferences, query : HTTP::Params, user_agent : String?) : VideoPreferences
+    return params if query["quality"]? || params.quality == "dash" || params.listen || CONFIG.invidious_companion.empty?
+    agent = user_agent || ""
+    return params unless agent.includes?("AppleWebKit") && !agent.matches?(/Chrome\/|Chromium\//)
+    params.quality_dash = params.quality == "small" ? "240p" : "360p"
+    params.quality = "dash"
+    params
+  end
 end

@@ -122,6 +122,7 @@ module Invidious::Routes::Embed
     end
 
     params = Invidious::Videos.process_video_params(env.params.query, preferences)
+    params = Invidious::Videos.prefer_dash_on_webkit(params, env.params.query, env.request.headers["User-Agent"]?)
 
     user = env.get?("user").try &.as(User)
     if user
