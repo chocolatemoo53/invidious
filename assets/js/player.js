@@ -746,7 +746,6 @@ if (video_data.params.quality === 'dash') {
     var failures = 0;
     var playerErrors = 0;
     var switching = false;
-    var hookedVhs = null;
 
     function alreadySwitched() {
         try {
@@ -790,20 +789,11 @@ if (video_data.params.quality === 'dash') {
         if (failures >= 3) switchBackend();
     }
 
-    function hookResponses() {
-        var tech = player.tech(true);
-        var vhs = tech && tech.vhs;
-        if (!vhs || !vhs.xhr || typeof vhs.xhr.onResponse !== 'function' || vhs === hookedVhs) return;
-        hookedVhs = vhs;
-        vhs.xhr.onResponse(function (request, error, response) {
-            var status = response ? response.statusCode : 0;
-            if (status === 403 || status >= 500) failed();
-            else if (status >= 200 && status < 300) failures = 0;
-        });
-    }
-
-    player.on('xhr-hooks-ready', hookResponses);
-    player.on('loadstart', hookResponses);
+    videojs.Vhs.xhr.onResponse(function (request, error, response) {
+        var status = response ? response.statusCode : 0;
+        if (status === 403 || status >= 500) failed();
+        else if (status >= 200 && status < 300) failures = 0;
+    });
 
     player.on('error', function () {
         var error = player.error();
