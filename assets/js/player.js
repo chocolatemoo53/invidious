@@ -683,6 +683,17 @@ player.on('loadedmetadata', function () {
         }
         this.load();
     };
+    var fastQualityChange = controller.fastQualityChange_;
+    var fastSwitchWatchdog = null;
+    controller.fastQualityChange_ = function () {
+        var result = fastQualityChange.apply(this, arguments);
+        var self = this;
+        clearTimeout(fastSwitchWatchdog);
+        fastSwitchWatchdog = setTimeout(function () {
+            if (self.waitingForFastQualityPlaylistReceived_) self.runFastQualitySwitch_();
+        }, 3000);
+        return result;
+    };
 });
 
 player.on('error', function () {
