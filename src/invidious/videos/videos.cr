@@ -307,6 +307,7 @@ end
 
 def get_video(id, refresh = true, region = nil, force_refresh = false, env : HTTP::Server::Context? = nil, sabr = false)
   return fetch_video(id, region, env, sabr) if env.try &.get?("companion_requested")
+  companion = env.try &.get?("current_companion").try &.as(Int32)
 
   if (video = Invidious::Database::Videos.select(id)) && !region && !sabr
     # If record was last updated over 10 minutes ago, or video has since premiered,
@@ -315,6 +316,7 @@ def get_video(id, refresh = true, region = nil, force_refresh = false, env : HTT
        (Time.utc - video.updated > 21420.seconds) ||
        (video.premiere_timestamp.try &.< Time.utc)) ||
        force_refresh ||
+       (companion && video.info["companionIndex"]?.try(&.as_i?) != companion) ||
        video.schema_version != Video::SCHEMA_VERSION # cache control
       begin
         video = fetch_video(id, region, env, sabr)
@@ -355,6 +357,10 @@ def fetch_video(id, region, env, sabr = false)
       # we already parsed most of the data and display the premiere date
       raise InfoException.new(reason.as_s || "")
     end
+  end
+
+  if companion = env.try &.get?("current_companion").try &.as(Int32)
+    info["companionIndex"] = JSON::Any.new(companion.to_i64)
   end
 
   video = Video.new({
