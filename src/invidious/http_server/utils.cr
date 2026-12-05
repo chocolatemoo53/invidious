@@ -6,6 +6,7 @@ module Invidious::HttpServer
 
     def proxy_video_url(raw_url : String, *, region : String? = nil, absolute : Bool = false)
       url = URI.parse(raw_url)
+      return raw_url if url.path.starts_with?("/companion/")
 
       # Add some URL parameters
       params = url.query_params
