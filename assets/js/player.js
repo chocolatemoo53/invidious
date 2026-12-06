@@ -1244,12 +1244,9 @@ function stop()  { player.pause(); player.currentTime(0); }
 function toggle_play() { player.paused() ? play() : pause(); }
 
 function firstCaptionsTrack() {
-    const element = document.querySelector('track[kind="captions"]');
-    if (!element) return null;
-    const label = element.getAttribute('label');
     const tracks = player.textTracks();
     for (let i = 0; i < tracks.length; i++) {
-        if (tracks[i].kind === 'captions' && tracks[i].label === label) return tracks[i];
+        if (tracks[i].kind === 'captions') return tracks[i];
     }
     return null;
 }
@@ -1503,10 +1500,13 @@ addEventListener('keydown', function (e) {
 
 // show the preferred caption by default
 if (player_data.preferred_caption_found) {
-    player.ready(function () {
+    const showPreferredCaptions = function () {
         const track = firstCaptionsTrack();
-        if (track) track.mode = 'showing';
-    });
+        if (track && track.mode !== 'showing') track.mode = 'showing';
+    };
+    player.ready(showPreferredCaptions);
+    player.one('loadedmetadata', showPreferredCaptions);
+    player.one('playing', showPreferredCaptions);
 }
 
 // Safari audio double duration fix
