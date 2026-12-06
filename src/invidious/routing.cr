@@ -301,6 +301,7 @@ module Invidious::Routing
 
       # Authenticated
 
+      get "/api/v1/auth/whoami", {{ namespace }}::Authenticated, :whoami
       get "/api/v1/auth/preferences", {{ namespace }}::Authenticated, :get_preferences
       post "/api/v1/auth/preferences", {{ namespace }}::Authenticated, :set_preferences
 

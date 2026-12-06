@@ -11,6 +11,12 @@ module Invidious::Routes::API::V1::Authenticated
   #   Invidious::Helpers.create_notification_stream(env, topics, connection_channel)
   # end
 
+  def self.whoami(env)
+    env.response.content_type = "application/json"
+    user = env.get("user").as(User)
+    {id: OpenSSL::HMAC.hexdigest(:sha256, HMAC_KEY, "whoami:#{user.email}")}.to_json
+  end
+
   def self.get_preferences(env)
     env.response.content_type = "application/json"
     user = env.get("user").as(User)
