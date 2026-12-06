@@ -179,6 +179,11 @@ module Invidious::Videos
     return params if query["quality"]? || params.quality == "dash" || params.listen || CONFIG.invidious_companion.empty?
     agent = user_agent || ""
     return params unless agent.includes?("AppleWebKit") && !agent.matches?(/Chrome\/|Chromium\//)
+    if ios_version = agent.match(/(?:CPU )?(?:iPhone )?OS (\d+)[_.](\d+)/)
+      major = ios_version[1].to_i
+      minor = ios_version[2].to_i
+      return params if major < 17 || (major == 17 && minor < 1)
+    end
     params.quality_dash = params.quality == "small" ? "240p" : "360p"
     params.quality = "dash"
     params
