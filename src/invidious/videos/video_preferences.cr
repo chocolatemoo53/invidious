@@ -175,15 +175,31 @@ module Invidious::Videos
     return params
   end
 
-  def prefer_dash_on_webkit(params : VideoPreferences, query : HTTP::Params, user_agent : String?) : VideoPreferences
-    return params if query["quality"]? || params.quality == "dash" || params.listen || CONFIG.invidious_companion.empty?
+  def webkit_browser?(user_agent : String?) : Bool
     agent = user_agent || ""
-    return params unless agent.includes?("AppleWebKit") && !agent.matches?(/Chrome\/|Chromium\//)
-    if ios_version = agent.match(/(?:CPU )?(?:iPhone )?OS (\d+)[_.](\d+)/)
-      major = ios_version[1].to_i
-      minor = ios_version[2].to_i
-      return params if major < 17 || (major == 17 && minor < 1)
+    agent.includes?("AppleWebKit") && !agent.matches?(/Chrome\/|Chromium\//)
+  end
+
+  def legacy_webkit_playback?(user_agent : String?) : Bool
+    return false unless webkit_browser?(user_agent)
+    if version = user_agent.to_s.match(/(?:CPU )?(?:iPhone )?OS (\d+)[_.](\d+)/)
+      major = version[1].to_i
+      minor = version[2].to_i
+      return major < 17 || (major == 17 && minor < 1)
     end
+    false
+  end
+
+  def prefer_dash_on_webkit(params : VideoPreferences, query : HTTP::Params, user_agent : String?) : VideoPreferences
+    return params if params.listen || CONFIG.invidious_companion.empty?
+    return params unless webkit_browser?(user_agent)
+
+    if legacy_webkit_playback?(user_agent)
+      params.quality = "medium" if !query["quality"]? && params.quality == "dash"
+      return params
+    end
+
+    return params if query["quality"]? || params.quality == "dash"
     params.quality_dash = params.quality == "small" ? "240p" : "360p"
     params.quality = "dash"
     params
