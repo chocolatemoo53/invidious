@@ -939,11 +939,14 @@ private module Parsers
         "onTap", "innertubeCommand", "reelWatchEndpoint", "videoId"
       ).as_s
 
-      title = item_contents.dig("overlayMetadata", "primaryText", "content").as_s
+      overlay = item_contents["overlayMetadata"]?
+      title = overlay.try &.dig?("primaryText", "content").try &.as_s?
 
-      view_count = short_text_to_number(
-        item_contents.dig("overlayMetadata", "secondaryText", "content").as_s
-      )
+      view_text = overlay.try &.dig?("secondRow", "metadataParts").try &.as_a?
+        .try &.compact_map(&.dig?("text", "content").try &.as_s?)
+          .find { |text| text.includes?("views") && !text.includes?("✪") }
+      view_text ||= overlay.try &.dig?("secondaryText", "content").try &.as_s?
+      view_count = short_text_to_number(view_text || "0")
 
       # Approximate to one minute, as "shorts" generally don't exceed that.
       # NOTE: The actual duration is not provided by Youtube anymore.
@@ -951,7 +954,7 @@ private module Parsers
       duration = 60_i32
 
       SearchVideo.new({
-        title:              title,
+        title:              title || "missing title",
         id:                 video_id,
         author:             author_fallback.name,
         ucid:               author_fallback.id,
