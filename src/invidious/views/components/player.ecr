@@ -1,6 +1,6 @@
 <%
     invidious_companion_check_id = invidious_companion_encrypt(video.id) if invidious_companion
-    legacy_webkit_playback = Invidious::Videos.legacy_webkit_playback?(env.request.headers["User-Agent"]?)
+    webkit_browser = Invidious::Videos.webkit_browser?(env.request.headers["User-Agent"]?)
 %>
 <video style="outline:none;width:100%;background-color:#000" playsinline poster="<%= thumbnail %>"
     id="player" class="on-video_player video-js player-style-<%= params.player_style %>"
@@ -56,7 +56,7 @@
                remux_default = ->(f : Hash(String, JSON::Any)) { f["audioTrack"]?.try(&.["audioIsDefault"]?.try(&.as_bool?)) != false }
                remux_query = ->(f : Hash(String, JSON::Any)) { f["url"]?.try(&.as_s?).try { |u| Invidious::HttpServer::Utils.proxy_video_url(u).split("?", 2)[1]? } }
                [{"webm", "vp9", "opus"}, {"mp4", "avc1", "mp4a"}].each do |container, vcodec, acodec|
-                 next if legacy_webkit_playback && container == "webm"
+                 next if webkit_browser
                  remux_video = video_streams.select { |f| f["mimeType"].as_s.includes?(vcodec) && remux_height.call(f) <= 1080 && remux_query.call(f) }.max_by? { |f| remux_height.call(f) }
                  remux_audio = audio_streams.select { |f| f["mimeType"].as_s.includes?(acodec) && remux_default.call(f) && remux_query.call(f) }.max_by? { |f| f["bitrate"]?.try(&.as_i?) || 0 }
                  next unless remux_video && remux_audio
