@@ -244,7 +244,7 @@ module Invidious::Videos::Parser
       .try &.as_a.map &.as_s || [] of String
 
     allow_ratings = video_details["allowRatings"]?.try &.as_bool
-    family_friendly = microformat["isFamilySafe"]?.try &.as_bool
+    family_friendly = microformat["isFamilySafe"]?.try(&.as_bool) != false
     is_listed = video_details["isCrawlable"]?.try &.as_bool
     is_upcoming = video_details["isUpcoming"]?.try &.as_bool
 
