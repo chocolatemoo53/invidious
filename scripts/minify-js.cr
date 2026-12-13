@@ -68,6 +68,22 @@ files_to_minify = [
   "webm_fmp4.js",
   "watched_indicator.js",
   "watched_widget.js",
+  # SABR player (FreeTube engine ports + orchestrator). sabr_loader.js is
+  # intentionally NOT minified: the template serves it from /js (not JS_PATH)
+  # and it imports /js/sabr/* dependencies via hardcoded paths, so it and the
+  # already-minified libraries it loads (youtubei.js, shaka, googlevideo,
+  # bgutils) must stay in the non-minified tree.
+  "sabr_ebml_parser.js",
+  "sabr_helpers.js",
+  "sabr_init.js",
+  "sabr_manifest_parser.js",
+  "sabr_mp4_index.js",
+  "sabr_onesie.js",
+  "sabr_page_player.js",
+  "sabr_player.js",
+  "sabr_potoken.js",
+  "sabr_scheme_plugin.js",
+  "sabr_webm_index.js",
 ]
 
 files_to_minify.each do |file|

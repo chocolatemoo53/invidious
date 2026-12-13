@@ -23,9 +23,18 @@ use_innertube_for_captions: true
 instance_maintainer_email: admin@nadeko.net
 footer_instance_donate_link: "https://nadeko.net/donate"
 footer_instance_section_custom_fields:
-  - ["Tor", "http://inv.nadekonw7plitnjuawu6ytjsl7jlglk2t6pyq6eftptmiv3dvqndwvyd.onion"]
-  - ["Backend information / Información de la Instancia", "https://nadeko.net/invidious-instance-information/"]
-  - ["Service Status / Estado del servicio", "https://status.nadeko.net/status/invidious"]
+  - [
+      "Tor",
+      "http://inv.nadekonw7plitnjuawu6ytjsl7jlglk2t6pyq6eftptmiv3dvqndwvyd.onion",
+    ]
+  - [
+      "Backend information / Información de la Instancia",
+      "https://nadeko.net/invidious-instance-information/",
+    ]
+  - [
+      "Service Status / Estado del servicio",
+      "https://status.nadeko.net/status/invidious",
+    ]
   - ["REPORT ISSUES HERE!", "https://git.nadeko.net/Fijxu/invidious/issues"]
   - ["nadeko.net Matrix Room", "https://matrix.to/#/#nadeko.net:tchncs.de"]
 

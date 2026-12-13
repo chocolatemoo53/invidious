@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 git.nadeko.net/fijxu/84codes-crystal-openssl:1.22.2 AS dependabot-crystal
+FROM --platform=linux/amd64 git.nadeko.net/fijxu/84codes-crystal-openssl:1.22.3 AS dependabot-crystal
 
 FROM dependabot-crystal AS builder
 
@@ -23,33 +23,23 @@ COPY ./.git/ ./.git/
 COPY ./scripts/ ./scripts/
 COPY ./assets/ ./assets/
 COPY ./videojs-dependencies.yml ./videojs-dependencies.yml
+# Pinned versions of the SABR npm bundles, checked at build time
+COPY ./package.json ./package.json
 
 RUN crystal spec -v --warnings all \
     --link-flags "-lxml2 -llzma"
 
-# 2026-08-04:
-#
-# `-no-pie` has been added to link flags due to missing debug information
-# when compiling Invidious using `--static` (because `--static` enables PIE, but
-# with PIE enabled, Crystal cannot provide debug information when an error
-# in Invidious appears)
-# References:
-# - https://forum.crystal-lang.org/t/gcc-15-on-alpine-linux-changes-static-to-imply-pie-i-e-static-pie/9074/5?u=fijxu
-# - https://github.com/crystal-lang/distribution-scripts/issues/445
-# - https://github.com/84codes/crystal-packages/issues/41
-#
-# `-no-pie` can be removed once it's fixed.
 RUN --mount=type=cache,target=/root/.cache/crystal \
     if [[ "${gcry}" == 1 ]]; then GCRY_FLAG="-Dgc_none"; else GCRY_FLAG=""; fi && \
     if [[ "${release}" == 1 ]] ; then \
         crystal build ./src/invidious.cr \
         --release -s -p -t --mcpu=x86-64-v2 \
         --static --warnings all -Dminified_player_dependencies \
-        --link-flags "-lxml2 -llzma -no-pie" ${GCRY_FLAG}; \
+        --link-flags "-lxml2 -llzma" ${GCRY_FLAG}; \
     else \
         crystal build ./src/invidious.cr \
         --static --warnings all -Dminified_player_dependencies \
-        --link-flags "-lxml2 -llzma -no-pie" ${GCRY_FLAG}; \
+        --link-flags "-lxml2 -llzma" ${GCRY_FLAG}; \
     fi
 
 FROM mirror.gcr.io/alpine:3.24

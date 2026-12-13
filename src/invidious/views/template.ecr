@@ -2,6 +2,7 @@
   preferences = env.get("preferences").as(Preferences)
   locale = preferences.locale
   dark_mode = preferences.dark_mode
+  params = Invidious::Videos.process_video_params(env.params.query, preferences)
 %>
 <!DOCTYPE html>
 <html lang="<%= locale %>">
@@ -105,44 +106,34 @@
                         <% end %>
                     </div>
                 </div>
-
-                <%
-                    if companion_status = COMPANION_STATUS
-                    current_backend = env.get?("current_companion").try &.as(Int32)
-                    domain = env.get?("companion_using_domain")
-                    scheme = env.get("scheme")
-                    companion_switched = env.get?("companion_switched")
-                    using_i2p = env.get?("companion_using_i2p")
-                    companions = companion_status.companions
-                %>
-                <nav class="h-box backend-switcher" style="margin-bottom: 10px;" aria-labelledby="backend-switcher-label">
-                    <b id="backend-switcher-label"><%= I18n.translate(locale, "companion_switch_backend") %></b>
-                    <% if domain %>
-                        <% CONFIG.invidious_companion.each_with_index do | companion, index |
-                        next if companion.community && !preferences.show_community_backends
-                        next if companion.i2p_public_url.host.nil? && using_i2p
-                        host_backend = env.request.headers["Host"].sub(/([^.]+)(\d+)/, "\\1#{index+1}")
-                        is_current_backend_host = host_backend == env.request.headers["Host"]
-                        backend_name_prefix = CONFIG.backend_name_prefix + (index + 1).to_s
-                        %>
-                            <a href="<%= scheme %>://<%= host_backend %><%= env.request.resource %>" <%= is_current_backend_host ? %(aria-current="true") : "" %> style="<%= is_current_backend_host ? "text-decoration-line: underline;" : "" %> display: inline-block;">
-                                <%= HTML.escape(backend_name_prefix) %> <%= HTML.escape(companion.note) %>
-                                <% backend_status = companions[index].status.to_s.downcase %>
-                                <span class="backend-status-<%= backend_status %>" aria-hidden="true"><%= backend_status == "working" ? "✓" : (backend_status == "blocked" ? "!" : "✕") %></span><span class="sr-only"><%= I18n.translate(locale, "backend_status_#{backend_status}") %></span>
-                            </a>
-                            <% if !(index == CONFIG.invidious_companion.size-1) %>
-                            <span> | </span>
-                            <% end %>
-                        <% end %>
-                    <% else %>
+                <% if params.quality != "sabr" %>
+                    <%
+                        if companion_status = COMPANION_STATUS
+                        current_backend = env.get?("current_companion").try &.as(Int32)
+                        domain = env.get?("companion_using_domain")
+                        scheme = env.get("scheme")
+                        companion_switched = env.get?("companion_switched")
+                        using_i2p = env.get?("companion_using_i2p")
+                        companions = companion_status.companions
+                    %>
+                    <nav class="h-box backend-switcher" style="margin-bottom: 10px;" aria-labelledby="backend-switcher-label">
+                        <b id="backend-switcher-label"><%= I18n.translate(locale, "companion_switch_backend") %></b>
                         <%
-                        current_page = env.get?("current_page")
-                        CONFIG.invidious_companion.each_with_index do | companion, index |
-                        next if companion.community && !preferences.show_community_backends
-                        next if companion.i2p_public_url.host.nil? && using_i2p
-                        backend_name_prefix = CONFIG.backend_name_prefix + (index + 1).to_s
+                            current_page = env.get?("current_page")
+                            CONFIG.invidious_companion.each_with_index do | companion, index |
+                            next if companion.community && !preferences.show_community_backends
+                            next if companion.i2p_public_url.host.nil? && using_i2p
+                            backend_name_prefix = CONFIG.backend_name_prefix + (index + 1).to_s
+                            if domain
+                                host_backend = env.request.headers["Host"].sub(/([^.]+)(\d+)/, "\\1#{index+1}")
+                                is_current_backend = host_backend == env.request.headers["Host"]
+                                href = "#{scheme}://#{host_backend}#{env.request.resource}"
+                            else
+                                is_current_backend = current_backend == index
+                                href = "/switchbackend?#{Invidious::Routes::BackendSwitcher::COMPANION_ID_SWITCHER_QUERY_PARAM}=#{index}&referer=#{current_page}"
+                            end
                         %>
-                            <a href="/switchbackend?companion_id=<%= index.to_s %>&referer=<%= current_page %>" <%= current_backend == index ? %(aria-current="true") : "" %> style="<%= current_backend == index ? "text-decoration-line: underline;" : "" %> display: inline-block;">
+                            <a href="<%= href %>" <%= is_current_backend ? %(aria-current="true") : "" %> style="<%= is_current_backend ? "text-decoration-line: underline;" : "" %> display: inline-block;">
                                 <%= HTML.escape(backend_name_prefix) %> <%= HTML.escape(companion.note) %>
                                 <% backend_status = companions[index].status.to_s.downcase %>
                                 <span class="backend-status-<%= backend_status %>" aria-hidden="true"><%= backend_status == "working" ? "✓" : (backend_status == "blocked" ? "!" : "✕") %></span><span class="sr-only"><%= I18n.translate(locale, "backend_status_#{backend_status}") %></span>
@@ -151,14 +142,42 @@
                             <span> | </span>
                             <% end %>
                         <% end %>
+                    </nav>
                     <% end %>
-                </nav>
-                <% end %>
 
-                <% if companion_switched %>
-                    <div class="h-box">
-                        <p><%= I18n.translate(locale, "backend_unavailable") %></p>
-                    </div>
+                    <% if companion_switched %>
+                        <div class="h-box">
+                            <p><%= I18n.translate(locale, "backend_unavailable") %></p>
+                        </div>
+                    <% end %>
+                <% else %>
+                    <nav class="h-box backend-switcher" style="margin-bottom: 10px;" aria-labelledby="sabr-proxy-switcher-label">
+                        <b id="sabr-proxy-switcher-label"><%= I18n.translate(locale, "sabr_switch_external_videoplayback_proxy") %></b>
+                        <%
+                            current_page = env.get?("current_page")
+                            current_proxy = env.get?("current_sabr_external_videoplayback_proxy").try &.as(Int32)
+                            domain = env.get?("sabr_external_videoplayback_proxy_using_domain")
+                            scheme = env.get("scheme")
+                            CONFIG.sabr_external_videoplayback_proxies.each_with_index do | proxy, index |
+                            next if proxy.community && !preferences.show_community_backends
+                            backend_name_prefix = CONFIG.backend_name_prefix + (index + 1).to_s
+                            if domain
+                                host_proxy = env.request.headers["Host"].sub(/([^.]+)(\d+)/, "\\1#{index+1}")
+                                is_current_proxy = host_proxy == env.request.headers["Host"]
+                                href = "#{scheme}://#{host_proxy}#{env.request.resource}"
+                            else
+                                is_current_proxy = current_proxy == index
+                                href = "/switchsabrproxy?#{Invidious::Routes::BackendSwitcher::SABR_SWITCHER_QUERY_PARAM}=#{index}&referer=#{current_page}"
+                            end
+                        %>
+                            <a href="<%= href %>" <%= is_current_proxy ? %(aria-current="true") : "" %> style="<%= is_current_proxy ? "text-decoration-line: underline;" : "" %> display: inline-block;">
+                                <%= HTML.escape(backend_name_prefix) %> <%= HTML.escape(proxy.note) %>
+                            </a>
+                            <% if !(index == CONFIG.sabr_external_videoplayback_proxies.size-1) %>
+                                <span> | </span>
+                            <% end %>
+                        <% end %>
+                    </nav>
                 <% end %>
 
                 <% if CONFIG.banner %>
@@ -344,7 +363,7 @@
                         if CONFIG.invidious_companion.present?
                         companion_public_url = env.get?("companion_companion_public_url").try &.as(String)
                     %>
-                    <div class="box">You are currently using Backend: <%= (current_backend && companion_public_url) || "Unable to get backend, this is bug, please report it!" %></div>
+                    <div class="box">You are currently using Backend: <%= current_backend ? companion_public_url : "Unable to get backend" %></div>
                     <% end %>
                     <% if CONFIG.modified_source_code_url %>
                         <%= I18n.translate(locale, "footer_current_version_modified") %>

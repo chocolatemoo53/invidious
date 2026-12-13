@@ -106,17 +106,31 @@ module Invidious::Routes::BeforeAll
       companion_csp = companion_status.companions.map(&.csp).join unless companion_csp.empty?
     end
 
+    sabr_external_videoplayback_proxy_csp = ""
+    if CONFIG.sabr_external_videoplayback_proxies.present?
+      sabr_external_videoplayback_proxy_csp = Invidious::Routes::BeforeAll::SABRExternalVideoplaybackProxy.process_sabr_external_videoplayback_proxy(
+        env,
+        host,
+        preferences
+      )
+    end
+
     # TODO: Remove style-src's 'unsafe-inline', requires to remove all
     # inline styles (<style> [..] </style>, style=" [..] ")
+    # Note: the SABR player's YouTube requests (Innertube, BotGuard, media) all go
+    # through the same-origin /proxy route, so connect-src needs no Google host.
+    # Note: the SABR player needs 'unsafe-eval', which is only added to the
+    # pages that render it, see `allow_eval_for_sabr_player`.
     env.response.headers["Content-Security-Policy"] = {
       "default-src 'none'",
       "script-src 'self'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: " + "#{scheme}://#{env.request.headers["Host"]?}",
       "font-src 'self' data:",
-      "connect-src 'self' " + companion_csp,
+      "connect-src 'self' " + companion_csp + sabr_external_videoplayback_proxy_csp,
       "manifest-src 'self'",
-      "media-src 'self' blob: " + companion_csp,
+      # data: is used by Shaka (SABR player) for its placeholder text tracks
+      "media-src 'self' blob: data: " + companion_csp + sabr_external_videoplayback_proxy_csp,
       "child-src 'self' blob:",
       "frame-src 'self'",
       "frame-ancestors " + frame_ancestors,
@@ -149,6 +163,19 @@ module Invidious::Routes::BeforeAll
     end
 
     env.set "current_page", URI.encode_www_form(current_page)
+  end
+
+  # Adds 'unsafe-eval' to the `script-src` directive of the response's CSP.
+  #
+  # Only call this for responses that render the SABR player (watch and embed
+  # pages with `quality=sabr`): youtubei.js deciphers the stream URLs and runs
+  # the BotGuard interpreter with `new Function`/indirect eval. It must never be
+  # enabled site-wide, and inline scripts stay forbidden.
+  def allow_eval_for_sabr_player(env)
+    csp = env.response.headers["Content-Security-Policy"]?
+    return if csp.nil? || csp.includes?("'unsafe-eval'")
+
+    env.response.headers["Content-Security-Policy"] = csp.sub("script-src 'self'", "script-src 'self' 'unsafe-eval'")
   end
 end
 
@@ -357,5 +384,87 @@ module Invidious::Routes::BeforeAll::Companion
     else
       return
     end
+  end
+end
+
+#
+# SABR External Videoplayback Proxy processing
+#
+module Invidious::Routes::BeforeAll::SABRExternalVideoplaybackProxy
+  extend self
+  private SABR_EXTERNAL_VIDEOPLAYBACK_PROXIES_PREFIXES = [] of String
+
+  if c_prefix = CONFIG.sabr_external_videoplayback_proxy_prefix
+    CONFIG.sabr_external_videoplayback_proxies.each_with_index do |_, i|
+      prefix = c_prefix + "#{i + 1}"
+      SABR_EXTERNAL_VIDEOPLAYBACK_PROXIES_PREFIXES << prefix
+    end
+  end
+
+  # The sabr_external_videoplayback_proxies are not health-checked (unlike
+  # companions), so there is no such thing as a "working" vs "down" proxy to
+  # pick from. Selection therefore only has to resolve an index into
+  # CONFIG.sabr_external_videoplayback_proxies: honour a numbered domain
+  # prefix, else fall back to the user's stored selection, else random.
+  def process_sabr_external_videoplayback_proxy(
+    env : HTTP::Server::Context,
+    host : String,
+    preferences : Preferences,
+  ) : String
+    c_size = CONFIG.sabr_external_videoplayback_proxies.size
+    return "" if c_size == 0
+
+    # When accessing via domain we assume the user explicitely wants to access
+    # that domain.
+    if CONFIG.sabr_external_videoplayback_proxy_prefix.presence && (index = self.using_invidious_domain?(host))
+      env.set "companion_using_domain", true
+      env.set "sabr_external_videoplayback_proxy_using_domain", true
+      current_sabr_external_videoplayback_proxy = index
+    else
+      current_sabr_external_videoplayback_proxy = self.selected_proxy(preferences)
+      if current_sabr_external_videoplayback_proxy.nil? || current_sabr_external_videoplayback_proxy < 0 || current_sabr_external_videoplayback_proxy >= c_size
+        # Stored selection is missing or out of range; fall back to a random proxy.
+        current_sabr_external_videoplayback_proxy = rand(c_size)
+        env.set "sabr_external_videoplayback_proxy_switched", true
+        self.set_selected_proxy(env, preferences, host, current_sabr_external_videoplayback_proxy)
+      end
+    end
+
+    sabr_external_videoplayback_proxy = CONFIG.sabr_external_videoplayback_proxies[current_sabr_external_videoplayback_proxy]
+    sabr_external_videoplayback_proxy_url = sabr_external_videoplayback_proxy.url.to_s
+
+    env.set "sabr_external_videoplayback_proxy", sabr_external_videoplayback_proxy
+    env.set "current_sabr_external_videoplayback_proxy", current_sabr_external_videoplayback_proxy
+
+    # This URL is used for the CSP ^^
+    return sabr_external_videoplayback_proxy_url
+  end
+
+  private def selected_proxy(preferences) : Int32?
+    preferences.current_sabr_external_video_playback_proxy
+  end
+
+  private def set_selected_proxy(
+    env : HTTP::Server::Context,
+    preferences : Preferences,
+    host : String,
+    current_sabr_external_videoplayback_proxy : Int32,
+  )
+    user = env.get? "user"
+
+    if user
+      user = user.as(User)
+      user.preferences.current_sabr_external_video_playback_proxy = current_sabr_external_videoplayback_proxy
+      Invidious::Database::Users.update_preferences(user)
+    else
+      preferences.current_sabr_external_video_playback_proxy = current_sabr_external_videoplayback_proxy
+      env.set "preferences", preferences
+      env.response.cookies["PREFS"] = Invidious::User::Cookies.prefs(env.request.headers["Host"], preferences)
+    end
+  end
+
+  private def using_invidious_domain?(host : String) : Int32?
+    current_sabr_external_videoplayback_proxy_domain = host.split(":")[0].split(".")[0]
+    SABR_EXTERNAL_VIDEOPLAYBACK_PROXIES_PREFIXES.index(current_sabr_external_videoplayback_proxy_domain)
   end
 end

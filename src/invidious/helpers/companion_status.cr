@@ -42,16 +42,12 @@ class CompanionStatus
 
   getter companions : Array(CompanionInfo)
   getter working_companions : WorkingCompanions
-  # Reusable TLS Context for HTTP Client
-  # https://github.com/crystal-lang/crystal/issues/15419
-  @tlscontext : OpenSSL::SSL::Context::Client
 
   def initialize
     @companions = Array(CompanionInfo).new(CONFIG.invidious_companion.size) do |index|
       CompanionInfo.new(CONFIG.invidious_companion[index])
     end
     @working_companions = WorkingCompanions.new
-    @tlscontext = OpenSSL::SSL::Context::Client.new
   end
 
   def check_companions
@@ -116,8 +112,7 @@ class CompanionStatus
   end
 
   private def healthcheck(companion : Config::CompanionConfig, index : Int32)
-    tls = @tlscontext if companion.private_url.scheme == "https"
-    client = HTTP::Client.new(companion.private_url, tls: tls)
+    client = HTTP::Client.new(companion.private_url)
     client.connect_timeout = 10.seconds
 
     begin

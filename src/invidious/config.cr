@@ -84,6 +84,8 @@ struct ConfigPreferences
   property quality : String = "dash"
   property quality_dash : String = "auto"
   property codec_dash : String = "h264"
+  property quality_sabr : String = "vp9"
+  property quality_sabr_resolution : String = "auto"
   property default_home : String? = "Popular"
   property feed_menu : Array(String) = ["Popular", "Trending", "Subscriptions", "Playlists", "History"]
   property automatic_instance_redirect : Bool = false
@@ -110,6 +112,8 @@ struct ConfigPreferences
   property show_community_backends : Bool = false
   @[YAML::Field(ignore: true)]
   property current_companion : Int32? = nil
+  @[YAML::Field(ignore: true)]
+  property current_sabr_external_video_playback_proxy : Int32? = nil
   property search_privacy : Bool = false
 
   def to_tuple
@@ -257,7 +261,8 @@ class Config
   property socket_binding : SocketBindingConfig? = nil
   # Maximum size of request line (in bytes), increase if you get 414 errors with long URLs
   property max_request_line_size : Int32 = 16384
-  # Pool size for HTTP requests to youtube.com and ytimg.com (each domain has a separate pool of `pool_size`)
+  # Pool size for HTTP requests to youtube.com and ytimg.com (each domain has a separate pool of `pool_size`).
+  # Also the maximum number of concurrent requests to one host through the SABR proxy (/proxy).
   property pool_size : Int32 = 100
   # HTTP Proxy configuration
   property http_proxy : HTTPProxyConfig? = nil
@@ -328,6 +333,36 @@ class Config
   property disable_abusable_api : Bool = false
 
   property cpu_threads : Int32 = 1
+
+  property sabr_external_videoplayback_proxies : Array(SabrExternalVideoplaybackProxy) = [] of SabrExternalVideoplaybackProxy
+
+  class SabrExternalVideoplaybackProxy
+    include YAML::Serializable
+    include JSON::Serializable
+
+    @[YAML::Field(converter: Preferences::URIConverter)]
+    # URI fails to serialize when using `.to_json`
+    @[JSON::Field(ignore_serialize: true)]
+    property url : URI = URI.parse("")
+    property note : String = ""
+    property community : Bool = false
+    property proxyInnertube : Bool = false
+  end
+
+  # SABR External Videoplayback Proxy prefix for numbered domains
+  property sabr_external_videoplayback_proxy_prefix : String? = nil
+  # Without Invidious companion, the server gets no player data (streams,
+  # captions, storyboards): videos are only played by the SABR player, which
+  # gets them in the browser. The endpoints serving that data answer 403.
+
+  # The Max resolution the Instance offers for SABR
+  property max_sabr_resolution : Int32?
+
+  def player_backend? : Bool
+    invidious_companion.present?
+  end
+
+  NO_PLAYER_BACKEND_MESSAGE = "This endpoint isn't available."
 
   def disabled?(option)
     case disabled = CONFIG.disable_proxy
@@ -489,7 +524,14 @@ class Config
         end
       end
     else
-      puts("WARNING: Invidious companion is required to view and playback videos. For more information see https://docs.invidious.io/installation/")
+      # SABR streams through the /proxy route, so `disable_proxy` disables it along with DASH
+      disabled = config.disable_proxy
+      sabr_disabled = disabled.is_a?(Bool) ? disabled : (disabled.try(&.includes?("dash")) || false)
+      if sabr_disabled
+        puts("WARNING: Without Invidious companion, and with the SABR player disabled by 'disable_proxy', videos can't be played. Configure Invidious companion. For more information see https://docs.invidious.io/installation/")
+      else
+        puts("WARNING: Without Invidious companion, videos can only be played with the SABR player (quality=sabr): the DASH, medium/small qualities, downloads and the video streams of the API need it. For more information see https://docs.invidious.io/installation/")
+      end
     end
 
     # HMAC_key is mandatory

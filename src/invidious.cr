@@ -193,6 +193,10 @@ Invidious::Database::Videos.init
   {% else %}
     {% puts run("../scripts/fetch-player-dependencies.cr").stringify %}
   {% end %}
+  # Run by the compiler like the script above, not as a separate `crystal run`: that
+  # one would link OpenSSL on its own (dynamically, against the OpenSSL the Docker
+  # image builds, whose shared library isn't installed)
+  {% puts run("../scripts/fetch-sabr-dependencies.cr").stringify %}
   {% puts "\nDone checking player dependencies, now compiling Invidious...\n" %}
 {% end %}
 
@@ -279,6 +283,7 @@ add_handler DenyFrame.new
 add_context_storage_type(Array(String))
 add_context_storage_type(Preferences)
 add_context_storage_type(Invidious::User)
+add_context_storage_type(Config::SabrExternalVideoplaybackProxy)
 
 Kemal.config.logger = LOGGER
 Kemal.config.app_name = "Invidious"

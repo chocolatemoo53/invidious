@@ -44,6 +44,10 @@ struct Preferences
   @[JSON::Field(converter: Preferences::ProcessString)]
   property quality_dash : String = CONFIG.default_user_preferences.quality_dash
   property codec_dash : String = CONFIG.default_user_preferences.codec_dash
+  @[JSON::Field(converter: Preferences::ProcessString)]
+  property quality_sabr : String = CONFIG.default_user_preferences.quality_sabr
+  @[JSON::Field(converter: Preferences::ProcessString)]
+  property quality_sabr_resolution : String = CONFIG.default_user_preferences.quality_sabr_resolution
   property default_home : String? = CONFIG.default_user_preferences.default_home
   property feed_menu : Array(String) = CONFIG.default_user_preferences.feed_menu
   property related_videos : Bool = CONFIG.default_user_preferences.related_videos
@@ -64,6 +68,7 @@ struct Preferences
   property search_privacy : Bool = CONFIG.default_user_preferences.search_privacy
   property show_community_backends : Bool = false
   property current_companion : Int32? = nil
+  property current_sabr_external_video_playback_proxy : Int32? = nil
 
   module BoolToString
     def self.to_json(value : String, json : JSON::Builder)
