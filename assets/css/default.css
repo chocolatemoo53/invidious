@@ -2496,8 +2496,11 @@ fieldset {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
+  min-width: 32px;
   min-height: 44px;
+}
+.user-field > div:not(:last-child) {
+  margin-right: 0;
 }
 .icon-buttons a {
   display: inline-flex;
