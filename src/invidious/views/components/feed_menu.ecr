@@ -4,7 +4,7 @@
         <% feed_menu.reject! {|item| {"Subscriptions", "Playlists", "History"}.includes? item} %>
     <% end %>
     <% feed_menu.each do |feed| %>
-        <a href="/feed/<%= feed.downcase %>" class="feed-menu-item pure-menu-heading">
+        <a href="/feed/<%= feed.downcase %>" class="feed-menu-item pure-menu-heading"<%= (env.request.path == "/feed/#{feed.downcase}" || (env.request.path == "/" && env.get("preferences").as(Preferences).default_home == feed)) ? %( aria-current="page") : "" %>>
             <%= I18n.translate(locale, feed) %>
         </a>
     <% end %>
