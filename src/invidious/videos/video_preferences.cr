@@ -147,6 +147,7 @@ module Invidious::Videos
     if CONFIG.disabled?("dash") && {"dash", "sabr"}.includes?(quality)
       quality = "high"
     end
+    quality = "dash" if quality == "sabr"
 
     if CONFIG.disabled?("local") && local
       local = false

@@ -58,7 +58,7 @@
             <div class="pure-control-group">
                 <label for="quality"><%= I18n.translate(locale, "preferences_quality_label") %></label>
                 <select name="quality" id="quality">
-                    <% {"dash", "sabr", "medium", "small"}.each do |option| %>
+                    <% {"dash", "medium", "small"}.each do |option| %>
                         <% if !({"dash", "sabr"}.includes?(option) && CONFIG.disabled?("dash")) %>
                             <option value="<%= option %>" <% if preferences.quality == option %> selected <% end %>><%= I18n.translate(locale, "preferences_quality_option_" + option) %></option>
                         <% end %>

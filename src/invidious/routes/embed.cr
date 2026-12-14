@@ -176,22 +176,8 @@ module Invidious::Routes::Embed
       return Errors.error_template(404, InfoException.new("This video can't be played on this instance: no video stream is available."))
     end
 
-    # Without any stream from the backend (e.g. no Invidious companion), only
-    # the SABR player can play the video, as it fetches the streams itself.
-    # Raw requests need a backend stream, they are handled below.
-    if video.no_backend_streams? && params.quality != "sabr" && !params.raw && !CONFIG.disabled?("dash")
-      # With Invidious companion, a missing stream is a failed companion request
-      # (e.g. a timeout): render the SABR player without changing the URL, so a
-      # reload tries companion and the chosen player again.
-      if CONFIG.invidious_companion.present?
-        params.quality = "sabr"
-      else
-        env.params.query.delete_all("quality")
-        env.params.query["quality"] = "sabr"
-        # `playlist` was consumed above: keep the rest of the series
-        env.params.query["playlist"] = video_series.join(",") if video_series
-        return env.redirect "/embed/#{id}?#{env.params.query}"
-      end
+    if video.no_backend_streams? && !params.raw
+      return Errors.error_template(500, InfoException.new("This backend encountered an error. Please switch backends."))
     end
 
     if audio_streams.empty? && !video.live_now && video.reason.nil?
@@ -200,7 +186,7 @@ module Invidious::Routes::Embed
         # and redirect here again.
         env.params.query.delete_all("quality")
         # Without progressive streams either, only SABR can play (like /watch)
-        env.params.query["quality"] = fmt_stream.empty? ? "sabr" : "medium"
+        env.params.query["quality"] = "medium"
         return env.redirect "/embed/#{id}?#{env.params.query}"
       elsif params.listen && params.quality != "sabr"
         # The SABR player fetches its own audio streams

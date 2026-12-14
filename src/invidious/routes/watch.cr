@@ -152,23 +152,8 @@ module Invidious::Routes::Watch
       return Errors.error_template(404, InfoException.new("This video can't be played on this instance: no video stream is available."))
     end
 
-    # Without any stream from the backend (e.g. no Invidious companion), only
-    # the SABR player can play the video, as it fetches the streams itself.
-    # Raw requests need a backend stream, they are handled below.
-    if video.no_backend_streams? && params.quality != "sabr" && !params.raw && !CONFIG.disabled?("dash")
-      # With Invidious companion, a missing stream is a failed companion request
-      # (e.g. a timeout): render the SABR player without changing the URL, so a
-      # reload tries companion and the chosen player again.
-      if CONFIG.invidious_companion.present?
-        params.quality = "sabr"
-      else
-        env.params.query.delete_all("quality")
-        env.params.query["quality"] = "sabr"
-        # `listen` was removed from the query above: keep the resolved choice, so an
-        # explicit listen=0 still overrides an audio-only preference
-        env.params.query["listen"] = params.listen ? "1" : "0"
-        return env.redirect "/watch?#{env.params.query}"
-      end
+    if video.no_backend_streams? && !params.raw
+      return Errors.error_template(500, InfoException.new("This backend encountered an error. Please switch backends."))
     end
 
     # Videos that are a premiere do not have audio streams.
@@ -178,9 +163,7 @@ module Invidious::Routes::Watch
       if audio_streams.empty? && !video.live_now
         if params.quality == "dash"
           env.params.query.delete_all("quality")
-          # Without any stream from the backend (no Invidious companion), the
-          # "medium" player can't play either, SABR fetches its own streams.
-          env.params.query["quality"] = fmt_stream.empty? ? "sabr" : "medium"
+          env.params.query["quality"] = "medium"
           return env.redirect "/watch?#{env.params.query}"
         elsif params.listen && params.quality != "sabr"
           # The SABR player fetches its own audio streams
