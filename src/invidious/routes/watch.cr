@@ -187,9 +187,7 @@ module Invidious::Routes::Watch
     captions = captions - preferred_captions
 
     if preferred_captions.empty?
-      interface_language = locale.split("-")[0]
-      matching, others = captions.partition { |caption| caption.language_code.split("-")[0] == interface_language }
-      captions = matching.sort_by { |caption| caption.auto_generated ? 1 : 0 } + others
+      captions = Invidious::Videos::Captions::Metadata.without_preference(captions, locale)
     end
 
     if show_transcripts

@@ -36,6 +36,16 @@ module Invidious::Videos
         return captions_list
       end
 
+      def self.without_preference(captions : Array(Metadata), locale : String) : Array(Metadata)
+        spoken = captions.find(&.auto_generated).try &.language_code
+        {locale, spoken}.each do |language|
+          next if language.nil?
+          matching, others = captions.partition { |caption| caption.language_code.split("-")[0] == language.split("-")[0] }
+          return matching.sort_by { |caption| caption.auto_generated ? 1 : 0 } + others if !matching.empty?
+        end
+        captions
+      end
+
       def timedtext_to_vtt(timedtext : String, tlang = nil) : String
         # In the future, we could just directly work with the url. This is more of a POC
         cues = [] of XML::Node

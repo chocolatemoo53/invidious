@@ -208,6 +208,10 @@ module Invidious::Routes::Embed
     end
     captions = captions - preferred_captions
 
+    if preferred_captions.empty?
+      captions = Invidious::Videos::Captions::Metadata.without_preference(captions, locale)
+    end
+
     aspect_ratio = nil
 
     thumbnail = "/vi/#{video.id}/maxres.jpg"
