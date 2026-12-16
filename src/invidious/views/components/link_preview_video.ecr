@@ -1,0 +1,10 @@
+<% if preview_video && (preview_height = Invidious::Frontend::LinkPreview.height(preview_video[0])) > 0
+   preview_width = preview_video[0]["width"]?.try(&.as_i?) || preview_height * 16 // 9
+   preview_url = "#{scheme}://#{host}/embed/#{video.id}.mp4" %>
+<meta property="og:video" content="<%= preview_url %>">
+<meta property="og:video:url" content="<%= preview_url %>">
+<meta property="og:video:secure_url" content="<%= preview_url %>">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="<%= preview_width %>">
+<meta property="og:video:height" content="<%= preview_height %>">
+<% end %>

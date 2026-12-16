@@ -285,11 +285,7 @@ module Invidious::Routes::Watch
       captions: video.captions
     )
 
-    begin
-      video_url = fmt_stream[0]["url"].to_s
-    rescue
-      video_url = nil
-    end
+    preview_video = Invidious::Frontend::LinkPreview.formats(video_streams, audio_streams) unless video.live_now
 
     if companion_status = COMPANION_STATUS
       if !companion_status.working_companions.all.empty?

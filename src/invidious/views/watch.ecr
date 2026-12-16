@@ -15,13 +15,7 @@
 <meta property="og:image" content="<%= scheme %>://<%= host %>/vi/<%= video.id %>/maxres.jpg">
 <meta property="og:description" content="<%= HTML.escape(video.short_description) %>">
 <meta property="og:type" content="video.other">
-<!-- This shouldn't be empty, ever. -->
-<meta property="og:video" content="<%= video_url %>">
-<meta property="og:video:url" content="<%= video_url %>">
-<meta property="og:video:secure_url" content="<%= video_url %>">
-<meta property="og:video:type" content="video/mp4">
-<meta property="og:video:width" content="640">
-<meta property="og:video:height" content="360">
+<%= rendered "components/link_preview_video" %>
 <meta name="twitter:card" content="player">
 <meta name="twitter:url" content="<%= scheme %>://<%= host %>/watch?v=<%= video.id %>">
 <meta name="twitter:title" content="<%= title %>">

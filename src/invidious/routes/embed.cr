@@ -32,10 +32,30 @@ module Invidious::Routes::Embed
     env.redirect url
   end
 
+  def self.preview_file(env, id)
+    haltf env, status_code: 400 unless id.matches?(/\A[a-zA-Z0-9_-]{11}\z/)
+
+    begin
+      video = get_video(id)
+    rescue ex : NotFoundException
+      haltf env, status_code: 404
+    rescue ex
+      haltf env, status_code: 500
+    end
+
+    formats = Invidious::Frontend::LinkPreview.formats(video.video_streams, video.audio_streams) unless video.live_now
+    companion_url = env.get?("companion_companion_public_url").try &.as(String)
+    haltf env, status_code: 404 if formats.nil? || companion_url.nil?
+
+    env.response.headers["Cache-Control"] = "no-store"
+    env.redirect companion_url.sub(/\/companion\/?$/, "") + Invidious::Frontend::LinkPreview.path(formats)
+  end
+
   def self.show(env)
     preferences = env.get("preferences").as(Preferences)
     locale = preferences.locale
     id = env.params.url["id"]
+    return preview_file(env, id.rchop(".mp4")) if id.ends_with?(".mp4")
 
     plid = env.params.query["list"]?.try &.gsub(/[^a-zA-Z0-9_-]/, "")
     continuation = process_continuation(env.params.query, plid, id)
@@ -241,6 +261,10 @@ module Invidious::Routes::Embed
     if params.quality == "sabr" && video.unplayable_reason.nil?
       Invidious::Routes::BeforeAll.allow_eval_for_sabr_player(env)
     end
+
+    host = env.request.headers["Host"]
+    scheme = env.get("scheme")
+    preview_video = Invidious::Frontend::LinkPreview.formats(video_streams, audio_streams) unless video.live_now
 
     rendered "embed"
   end

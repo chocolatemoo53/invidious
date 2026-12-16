@@ -11,6 +11,12 @@
     <link rel="stylesheet" href="/css/default.css?v=<%= ASSET_COMMIT %>">
     <link rel="stylesheet" href="/css/embed.css?v=<%= ASSET_COMMIT %>">
     <title><%= HTML.escape(video.title) %> - Invidious</title>
+    <meta property="og:site_name" content="<%= HTML.escape(video.author) %> | Invidious">
+    <meta property="og:url" content="<%= scheme %>://<%= host %>/watch?v=<%= video.id %>">
+    <meta property="og:title" content="<%= HTML.escape(video.title) %>">
+    <meta property="og:image" content="<%= scheme %>://<%= host %><%= thumbnail %>">
+    <meta property="og:type" content="video.other">
+    <%= rendered "components/link_preview_video" %>
     <script src="/<%= JS_PATH %>/_helpers.js?v=<%= ASSET_COMMIT %>"></script>
 </head>
 
