@@ -135,7 +135,7 @@ module Invidious::Videos
     continue = continue == 1
     continue_autoplay = continue_autoplay == 1
     listen = listen == 1
-    local = local == 1
+    local = local == 1 || CONFIG.force_local
     related_videos = related_videos == 1
     video_loop = video_loop == 1
     extend_desc = extend_desc == 1

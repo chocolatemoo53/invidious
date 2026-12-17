@@ -1452,4 +1452,4 @@ cpu_threads: 1
 ## across external servers.
 ##
 sabr_external_videoplayback_proxies:
-  - https://inv-cl2.nadeko.net
+  - url: https://inv-cl2.nadeko.net

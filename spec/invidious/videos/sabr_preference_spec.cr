@@ -123,3 +123,19 @@ Spectator.describe "WebKit playback preference" do
     expect(Invidious::Videos.legacy_webkit_playback?(nil)).to be_false
   end
 end
+
+Spectator.describe "force_local" do
+  after_each { CONFIG.force_local = true }
+
+  it "proxies every video when forced, even if asked not to" do
+    CONFIG.force_local = true
+    expect(Invidious::Videos.process_video_params(HTTP::Params.parse(""), nil).local).to be_true
+    expect(Invidious::Videos.process_video_params(HTTP::Params.parse("local=false"), nil).local).to be_true
+  end
+
+  it "leaves the choice to the visitor when not forced" do
+    CONFIG.force_local = false
+    expect(Invidious::Videos.process_video_params(HTTP::Params.parse("local=true"), nil).local).to be_true
+    expect(Invidious::Videos.process_video_params(HTTP::Params.parse("local=false"), nil).local).to be_false
+  end
+end

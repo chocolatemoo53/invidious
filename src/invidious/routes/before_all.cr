@@ -147,7 +147,7 @@ module Invidious::Routes::BeforeAll
     # `default_user_preferences.local` is set to true on the
     # configuration file, causing preference “Proxy Videos”
     # not to work while having it disabled and using medium quality.
-    if CONFIG.disabled?("local") || !preferences.local
+    if CONFIG.disabled?("local") || !(preferences.local || CONFIG.force_local)
       env.response.headers["Content-Security-Policy"] = env.response.headers["Content-Security-Policy"].gsub("media-src", "media-src https://*.googlevideo.com:443 https://*.youtube.com:443")
     end
 
