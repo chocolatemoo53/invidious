@@ -28,7 +28,10 @@ module Invidious::Routes::Companion
   end
 
   private def proxy_companion(env, method, url)
-    current_companion = env.get("current_companion").as(Int32)
+    c_size = CONFIG.invidious_companion.size
+    requested = env.params.query["companion"]?.try(&.to_i?)
+    requested = nil unless requested && (1..c_size).includes?(requested)
+    current_companion = env.get?("current_companion").try(&.as(Int32)) || requested.try(&.- 1) || rand(c_size)
 
     begin
       COMPANION_POOL[current_companion].client do |wrapper|
