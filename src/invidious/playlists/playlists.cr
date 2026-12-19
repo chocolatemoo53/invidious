@@ -329,7 +329,11 @@ module Invidious::Playlists::Playlists
   end
 
   def mix?(plid : String) : Bool
-    plid.starts_with?("RD") && !plid.starts_with?("RDCLAK5uy_")
+    plid.starts_with?("RD") && !music_playlist?(plid)
+  end
+
+  def music_playlist?(plid : String) : Bool
+    plid.starts_with?("RDCLAK5uy_")
   end
 
   def get_playlist(plid : String)
@@ -437,6 +441,13 @@ module Invidious::Playlists::Playlists
 
     if playlist.is_a? InvidiousPlaylist
       Invidious::Database::PlaylistVideos.select(playlist.id, playlist.index, offset, limit: 100)
+    elsif music_playlist?(playlist.id)
+      videos = fetch_music_playlist_videos(playlist)
+      if video_id
+        offset = videos.index { |video| video.is_a?(PlaylistVideo) && video.id == video_id } || offset
+      end
+
+      return videos[offset, 200]? || [] of PlaylistVideo | ProblematicTimelineItem
     else
       if video_id
         initial_data = YoutubeAPI.next({
@@ -459,6 +470,44 @@ module Invidious::Playlists::Playlists
 
       return videos
     end
+  end
+
+  private def fetch_music_playlist_videos(playlist : Playlist)
+    videos = [] of PlaylistVideo | ProblematicTimelineItem
+    seen = Set(String).new
+    page = YoutubeAPI.browse("VL" + playlist.id, params: "")
+
+    5.times do
+      new_videos = extract_playlist_videos(playlist.id, page).reject do |video|
+        video.is_a?(PlaylistVideo) && !seen.add?(video.id)
+      end
+      break if new_videos.empty?
+
+      videos.concat(new_videos)
+      break if videos.size >= playlist.video_count
+
+      continuation = music_playlist_continuation(page)
+      break if !continuation
+
+      page = YoutubeAPI.browse(continuation)
+    end
+
+    videos.map_with_index do |video, index|
+      video.index = index.to_i64 if video.is_a?(PlaylistVideo)
+      video
+    end
+  end
+
+  private def music_playlist_continuation(page : Hash(String, JSON::Any)) : String?
+    items = page["onResponseReceivedActions"]?.try &.dig?(0, "appendContinuationItemsAction", "continuationItems")
+    items ||= page["contents"]?.try &.dig?(
+      "twoColumnBrowseResultsRenderer", "tabs", 0, "tabRenderer", "content",
+      "sectionListRenderer", "contents", 0, "itemSectionRenderer", "contents"
+    )
+
+    items.try(&.as_a?).try(&.last?).try &.dig?(
+      "continuationItemViewModel", "continuationCommand", "innertubeCommand", "continuationCommand", "token"
+    ).try &.as_s?
   end
 
   # TODO (2026-06-24): Migrate this function to use parsers instead, as it uses,
