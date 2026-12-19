@@ -400,9 +400,9 @@ module Invidious::Routes::API::V1::Videos
     is_music = VideoMusic.offered_on_youtube_music?(player_response)
 
     return {
-      "videoId"  => id,
-      "isMusic"  => is_music,
-      "musicUrl" => is_music ? "https://music.youtube.com/watch?v=#{id}" : nil,
+      videoId:      id,
+      isMusic:      is_music,
+      audioStreams: is_music ? VideoMusic.audio_streams(id) : [] of Hash(String, String),
     }.to_json
   end
 

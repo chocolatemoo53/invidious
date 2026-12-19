@@ -21,4 +21,12 @@ Spectator.describe VideoMusic do
   it "ignores responses without promotions" do
     expect(VideoMusic.offered_on_youtube_music?({} of String => JSON::Any)).to be_false
   end
+
+  it "links to the proxied original audio" do
+    urls = VideoMusic.audio_streams("dQw4w9WgXcQ").map(&.["url"])
+    expect(urls).to eq([
+      "/latest_version?id=dQw4w9WgXcQ&itag=140&local=true",
+      "/latest_version?id=dQw4w9WgXcQ&itag=251&local=true",
+    ])
+  end
 end
