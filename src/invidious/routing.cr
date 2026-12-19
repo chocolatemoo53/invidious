@@ -274,6 +274,7 @@ module Invidious::Routing
       get "/api/v1/annotations/:id", {{ namespace }}::Videos, :annotations
       get "/api/v1/comments/:id", {{ namespace }}::Videos, :comments
       get "/api/v1/clips/:id", {{ namespace }}::Videos, :clips
+      get "/api/v1/music/playlists", {{ namespace }}::Misc, :music_playlists
       get "/api/v1/music/:id", {{ namespace }}::Videos, :music
       get "/api/v1/transcripts/:id", {{ namespace }}::Videos, :transcripts
 

@@ -101,6 +101,41 @@ module Invidious::Routes::API::V1::Misc
     response
   end
 
+  def self.music_playlists(env)
+    env.response.content_type = "application/json"
+
+    category = env.params.query["category"]?.presence
+    if category && !category.matches?(/\A[A-Za-z0-9_%=-]{1,200}\z/)
+      return Errors.error_json(400, "Invalid music category.")
+    end
+
+    client_config = YoutubeAPI::ClientConfig.new(client_type: YoutubeAPI::ClientType::WebRemix)
+    categories = [] of Invidious::Playlists::Music::Category
+
+    begin
+      if category
+        page = YoutubeAPI.browse("FEmusic_moods_and_genres_category", params: category, client_config: client_config)
+        sections = Invidious::Playlists::Music.sections(page)
+      else
+        sections = {"FEmusic_home", "FEmusic_charts"}.to_a.flat_map do |browse_id|
+          Invidious::Playlists::Music.sections(YoutubeAPI.browse(browse_id, params: "", client_config: client_config))
+        end
+        categories = Invidious::Playlists::Music.categories(
+          YoutubeAPI.browse("FEmusic_moods_and_genres", params: "", client_config: client_config)
+        )
+      end
+    rescue ex
+      if category && ex.message.try &.includes?("status code 404")
+        return Errors.error_json(404, "Music category does not exist.")
+      end
+      return Errors.error_json(500, ex)
+    end
+
+    return Errors.error_json(503, "YouTube Music returned no playlists") if sections.empty?
+
+    {sections: sections, categories: categories}.to_json
+  end
+
   def self.mixes(env)
     locale = env.get("preferences").as(Preferences).locale
 

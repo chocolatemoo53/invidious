@@ -30,6 +30,7 @@ module YoutubeAPI
     WebMobile
     WebScreenEmbed
     WebCreator
+    WebRemix
 
     Android
     AndroidEmbeddedPlayer
@@ -89,6 +90,14 @@ module YoutubeAPI
       name:       "WEB_CREATOR",
       name_proto: "62",
       version:    "2.20260722.01.00",
+      os_name:    "Windows",
+      os_version: WINDOWS_VERSION,
+      platform:   "DESKTOP",
+    },
+    ClientType::WebRemix => {
+      name:       "WEB_REMIX",
+      name_proto: "67",
+      version:    "1.20260722.01.00",
       os_name:    "Windows",
       os_version: WINDOWS_VERSION,
       platform:   "DESKTOP",
