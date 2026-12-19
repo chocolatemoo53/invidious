@@ -328,6 +328,10 @@ module Invidious::Playlists::Playlists
     return continuation
   end
 
+  def mix?(plid : String) : Bool
+    plid.starts_with?("RD") && !plid.starts_with?("RDCLAK5uy_")
+  end
+
   def get_playlist(plid : String)
     if plid.starts_with? "IV"
       if playlist = Invidious::Database::Playlists.select(id: plid)

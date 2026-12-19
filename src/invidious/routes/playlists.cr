@@ -406,7 +406,7 @@ module Invidious::Routes::Playlists
     page = env.params.query["page"]?.try &.to_i?
     page ||= 1
 
-    if plid.starts_with? "RD"
+    if Invidious::Playlists::Playlists.mix?(plid)
       return env.redirect "/mix?list=#{plid}"
     end
 

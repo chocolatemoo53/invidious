@@ -45,7 +45,7 @@ module Invidious::Routes::API::V1::Misc
     listen_param = env.params.query["listen"]?
     listen = (listen_param == "true" || listen_param == "1")
 
-    if plid.starts_with? "RD"
+    if Invidious::Playlists::Playlists.mix?(plid)
       return env.redirect "/api/v1/mixes/#{plid}"
     end
 

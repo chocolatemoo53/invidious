@@ -3,7 +3,7 @@ var video_data = JSON.parse(document.getElementById('video_data').textContent);
 
 function get_playlist(plid) {
     var plid_url;
-    if (plid.startsWith('RD')) {
+    if (/^RD(?!CLAK5uy_)/.test(plid)) {
         plid_url = '/api/v1/mixes/' + plid +
             '?continuation=' + video_data.id +
             '&format=html&hl=' + video_data.preferences.locale;
@@ -23,7 +23,7 @@ function get_playlist(plid) {
                 var url = new URL('https://example.com/embed/' + response.nextVideo);
 
                 url.searchParams.set('list', plid);
-                if (!plid.startsWith('RD'))
+                if (!/^RD(?!CLAK5uy_)/.test(plid))
                     url.searchParams.set('index', response.index);
                 if (video_data.params.autoplay || video_data.params.continue_autoplay)
                     url.searchParams.set('autoplay', '1');
