@@ -11,8 +11,11 @@ struct VideoMusic
   def initialize(@song : String, @album : String, @artist : String, @license : String)
   end
 
-  def self.offered_on_youtube_music?(player_response : Hash(String, JSON::Any)) : Bool
-    player_response["messages"]?.to_json.includes?("https://music.youtube.com")
+  def self.offered_on_youtube_music?(player_response : Hash(String, JSON::Any)) : Bool?
+    messages = player_response["messages"]?.try &.as_a?
+    return nil if messages.nil? || messages.empty?
+
+    messages.to_json.includes?("https://music.youtube.com")
   end
 
   def self.audio_streams(video_id : String) : Array(Hash(String, String))

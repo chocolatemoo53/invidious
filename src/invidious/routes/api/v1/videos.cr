@@ -387,17 +387,24 @@ module Invidious::Routes::API::V1::Videos
     id = env.params.url["id"]
     return Errors.error_json(400, InvalidVideoID.new(id)) if !validate_video_id(id)
 
+    is_music = nil
+
     begin
-      player_response = YoutubeAPI.web_player(id)
+      3.times do
+        player_response = YoutubeAPI.web_player(id)
+
+        if player_response.dig?("playabilityStatus", "status").try(&.as_s?) == "ERROR"
+          return Errors.error_json(404, NotFoundException.new("Video unavailable"))
+        end
+
+        is_music = VideoMusic.offered_on_youtube_music?(player_response)
+        break if !is_music.nil?
+      end
     rescue ex
       return Errors.error_json(500, ex)
     end
 
-    if player_response.dig?("playabilityStatus", "status").try(&.as_s?) == "ERROR"
-      return Errors.error_json(404, NotFoundException.new("Video unavailable"))
-    end
-
-    is_music = VideoMusic.offered_on_youtube_music?(player_response)
+    return Errors.error_json(503, "YouTube did not say whether this video is music") if is_music.nil?
 
     return {
       videoId:      id,

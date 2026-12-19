@@ -18,8 +18,9 @@ Spectator.describe VideoMusic do
     expect(VideoMusic.offered_on_youtube_music?(player_response("https://www.youtube.com/premium"))).to be_false
   end
 
-  it "ignores responses without promotions" do
-    expect(VideoMusic.offered_on_youtube_music?({} of String => JSON::Any)).to be_false
+  it "does not guess when YouTube sends no promotion" do
+    expect(VideoMusic.offered_on_youtube_music?({} of String => JSON::Any)).to be_nil
+    expect(VideoMusic.offered_on_youtube_music?(Hash(String, JSON::Any).from_json(%({"messages":[]})))).to be_nil
   end
 
   it "links to the proxied original audio" do
