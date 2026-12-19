@@ -381,6 +381,31 @@ module Invidious::Routes::API::V1::Videos
     end
   end
 
+  def self.music(env)
+    env.response.content_type = "application/json"
+
+    id = env.params.url["id"]
+    return Errors.error_json(400, InvalidVideoID.new(id)) if !validate_video_id(id)
+
+    begin
+      player_response = YoutubeAPI.web_player(id)
+    rescue ex
+      return Errors.error_json(500, ex)
+    end
+
+    if player_response.dig?("playabilityStatus", "status").try(&.as_s?) == "ERROR"
+      return Errors.error_json(404, NotFoundException.new("Video unavailable"))
+    end
+
+    is_music = VideoMusic.offered_on_youtube_music?(player_response)
+
+    return {
+      "videoId"  => id,
+      "isMusic"  => is_music,
+      "musicUrl" => is_music ? "https://music.youtube.com/watch?v=#{id}" : nil,
+    }.to_json
+  end
+
   def self.clips(env)
     locale = env.get("preferences").as(Preferences).locale
 

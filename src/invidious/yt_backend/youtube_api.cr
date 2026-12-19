@@ -472,6 +472,15 @@ module YoutubeAPI
     end
   end
 
+  def web_player(video_id : String) : Hash(String, JSON::Any)
+    data = {
+      "context" => self.make_context(nil),
+      "videoId" => video_id,
+    }
+
+    return self._post_json("/youtubei/v1/player", data, nil)
+  end
+
   ####################################################################
   # resolve_url(url, client_config?)
   #
