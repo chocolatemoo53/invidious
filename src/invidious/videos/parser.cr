@@ -603,6 +603,8 @@ module Invidious::Videos::Parser
       next if card.nil? || start_ms.nil? || end_ms.nil?
 
       endpoint = card["endpoint"]?
+      url = endpoint.try &.dig?("urlEndpoint", "url").try &.as_s
+      url = URI.parse(url).query_params["q"]? || url if url && url.includes?("youtube.com/redirect?")
 
       JSON::Any.new({
         "type"       => JSON::Any.new(card["style"]?.try(&.as_s.downcase) || ""),
@@ -612,6 +614,7 @@ module Invidious::Videos::Parser
         "videoId"    => JSON::Any.new(endpoint.try &.dig?("watchEndpoint", "videoId").try &.as_s),
         "playlistId" => JSON::Any.new(endpoint.try &.dig?("watchEndpoint", "playlistId").try &.as_s),
         "authorId"   => JSON::Any.new(endpoint.try &.dig?("browseEndpoint", "browseId").try &.as_s),
+        "url"        => JSON::Any.new(url),
       })
     end
   end

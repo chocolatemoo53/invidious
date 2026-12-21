@@ -50,17 +50,19 @@ Spectator.describe "video disclosures" do
     player = JSON.parse(%({"endscreen":{"endscreenRenderer":{"startMs":"944813","elements":[
       {"endscreenElementRenderer":{"style":"CHANNEL","startMs":"944813","endMs":"950549","title":{"simpleText":"Linus Tech Tips"},"endpoint":{"browseEndpoint":{"browseId":"UCXuqSBlHAE6Xw-yeJA0Tunw"}}}},
       {"endscreenElementRenderer":{"style":"VIDEO","startMs":"944813","endMs":"950549","title":{"simpleText":"Next one"},"endpoint":{"watchEndpoint":{"videoId":"X4-p_k3EOiQ"}}}},
+      {"endscreenElementRenderer":{"style":"WEBSITE","startMs":"944813","endMs":"950549","title":{"simpleText":"Shop"},"endpoint":{"urlEndpoint":{"url":"https://www.youtube.com/redirect?event=endscreen&q=https%3A%2F%2Fshop.example%2Fa%3Fb%3D1"}}}},
       {"endscreenElementRenderer":{"style":"VIDEO"}}
     ]}}})).as_h
     cards = parse(player: player).end_cards.not_nil!
 
-    expect(cards.size).to eq(2)
+    expect(cards.size).to eq(3)
     expect(cards[0]["type"]).to eq("channel")
     expect(cards[0]["authorId"]).to eq("UCXuqSBlHAE6Xw-yeJA0Tunw")
     expect(cards[1]["videoId"]).to eq("X4-p_k3EOiQ")
     expect(cards[1]["title"]).to eq("Next one")
     expect(cards[1]["startMs"]).to eq(944813)
     expect(cards[1]["endMs"]).to eq(950549)
+    expect(cards[2]["url"]).to eq("https://shop.example/a?b=1")
   end
 
   it "tells a video without end cards apart from one YouTube gave no answer for" do
