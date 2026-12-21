@@ -348,6 +348,8 @@ module Invidious::Videos::Parser
 
     paid_promotion = !player_response["paidContentOverlay"]?.nil?
 
+    end_cards = parse_end_cards(player_response["endscreen"]?)
+
     # Related videos
 
     LOGGER.debug("extract_video_info: parsing related videos...")
@@ -583,9 +585,35 @@ module Invidious::Videos::Parser
       "subCountText"    => JSON::Any.new(subs_text || "-"),
       "aiMade"          => JSON::Any.new(ai_made),
       "paidPromotion"   => JSON::Any.new(paid_promotion),
+      "endCards"        => JSON::Any.new(end_cards),
     }
 
     return params
+  end
+
+  private def parse_end_cards(endscreen : JSON::Any?) : Array(JSON::Any)?
+    return nil if endscreen.nil?
+
+    elements = endscreen.as_h?.try(&.dig?("endscreenRenderer", "elements")).try(&.as_a?) || [] of JSON::Any
+
+    elements.compact_map do |element|
+      card = element["endscreenElementRenderer"]?
+      start_ms = card.try &.["startMs"]?.try &.as_s.to_i64?
+      end_ms = card.try &.["endMs"]?.try &.as_s.to_i64?
+      next if card.nil? || start_ms.nil? || end_ms.nil?
+
+      endpoint = card["endpoint"]?
+
+      JSON::Any.new({
+        "type"       => JSON::Any.new(card["style"]?.try(&.as_s.downcase) || ""),
+        "title"      => JSON::Any.new(card["title"]?.try { |title| extract_text(title) } || ""),
+        "startMs"    => JSON::Any.new(start_ms),
+        "endMs"      => JSON::Any.new(end_ms),
+        "videoId"    => JSON::Any.new(endpoint.try &.dig?("watchEndpoint", "videoId").try &.as_s),
+        "playlistId" => JSON::Any.new(endpoint.try &.dig?("watchEndpoint", "playlistId").try &.as_s),
+        "authorId"   => JSON::Any.new(endpoint.try &.dig?("browseEndpoint", "browseId").try &.as_s),
+      })
+    end
   end
 
   private def convert_url(fmt)

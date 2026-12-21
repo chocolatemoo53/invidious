@@ -248,6 +248,10 @@ struct Video
     end
   end
 
+  def end_cards : Array(JSON::Any)?
+    info["endCards"]?.try &.as_a?
+  end
+
   def invidious_companion : Hash(String, JSON::Any)?
     info["invidiousCompanion"]?.try &.as_h || {} of String => JSON::Any
   end
