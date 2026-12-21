@@ -357,6 +357,7 @@ struct Video
   getset_bool isFamilyFriendly
   getset_bool isListed
   getset_bool aiMade
+  getset_bool paidPromotion
   predicate_bool upcoming, isUpcoming
 end
 

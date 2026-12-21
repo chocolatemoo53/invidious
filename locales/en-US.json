@@ -582,5 +582,6 @@
     "generic_likes_count": "{{count}} like",
     "generic_likes_count_plural": "{{count}} likes",
     "video_details_ai_made": "AI Made video?:",
+    "video_details_paid_promotion": "Includes paid promotion",
     "error_from_youtube_unplayable": "Video unplayable due to an error from YouTube:"
 }

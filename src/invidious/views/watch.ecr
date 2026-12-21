@@ -239,6 +239,9 @@ we're going to need to do it here in order to allow for translations.
                     <%= I18n.translate_bool(locale, video.ai_made) %>
                 </p>
             <% end %>
+            <% if video.paid_promotion %>
+                <p id="paid_promotion"><%= I18n.translate(locale, "video_details_paid_promotion") %></p>
+            <% end %>
             <p id="genre"><%= I18n.translate(locale, "Genre: ") %>
                 <% if !video.genre_url %>
                     <%= video.genre %>

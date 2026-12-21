@@ -346,6 +346,8 @@ module Invidious::Videos::Parser
       .try &.dig?("badges")
         .try { |badges| badges.as_a.any? { |badge| badge.dig?("metadataBadgeRenderer", "label").try(&.as_s) == "AI" } } || false
 
+    paid_promotion = !player_response["paidContentOverlay"]?.nil?
+
     # Related videos
 
     LOGGER.debug("extract_video_info: parsing related videos...")
@@ -580,6 +582,7 @@ module Invidious::Videos::Parser
       "authorVerified"  => JSON::Any.new(author_verified || false),
       "subCountText"    => JSON::Any.new(subs_text || "-"),
       "aiMade"          => JSON::Any.new(ai_made),
+      "paidPromotion"   => JSON::Any.new(paid_promotion),
     }
 
     return params
