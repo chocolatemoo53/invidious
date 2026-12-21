@@ -127,6 +127,16 @@ module Invidious::Database::ChannelVideos
     return PG_DB.query_one(request, *video.to_tuple, as: Bool)
   end
 
+  def insert_new(video : ChannelVideo) : Bool
+    request = <<-SQL
+      INSERT INTO channel_videos
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+      ON CONFLICT (id) DO NOTHING
+      SQL
+
+    return PG_DB.exec(request, *video.to_tuple).rows_affected > 0
+  end
+
   # -------------------
   #  Select
   # -------------------

@@ -13,10 +13,12 @@ module Invidious::Metrics
   def render : String
     channels = PG_DB.query_one(<<-SQL, as: {Int64, Int64, Int64, Int64})
       SELECT count(*),
-             count(*) FILTER (WHERE updated < now() - interval '1 hour'),
-             count(*) FILTER (WHERE updated < now() - interval '1 day'),
+             count(*) FILTER (WHERE active.id IS NOT NULL AND updated < now() - interval '1 hour'),
+             count(*) FILTER (WHERE active.id IS NOT NULL AND updated < now() - interval '1 day'),
              count(*) FILTER (WHERE deleted)
       FROM channels
+      LEFT JOIN (SELECT DISTINCT unnest(subscriptions) AS id FROM users WHERE updated > now() - interval '30 days') active
+        ON active.id = channels.id
       SQL
 
     String.build do |io|
@@ -36,7 +38,7 @@ module Invidious::Metrics
         %(source="refresh") => VIDEOS_FROM_REFRESH.get,
         %(source="pubsub")  => VIDEOS_FROM_PUBSUB.get,
       })
-      metric(io, "invidious_channels", "gauge", "Channels in the database, by refresh state.", {
+      metric(io, "invidious_channels", "gauge", "Channels in the database, by refresh state. The stale states only count channels of recently active subscribers.", {
         %(state="all")      => channels[0],
         %(state="stale_1h") => channels[1],
         %(state="stale_1d") => channels[2],

@@ -174,7 +174,11 @@ module Invidious::Channels::Channels
       break if response.status_code == 200
       response = YT_POOL.client &.get("/feeds/videos.xml?channel_id=#{ucid}")
     end
-    raise InfoException.new("RSS feed unavailable") if response.status_code != 200
+    if response.status_code != 200
+      channel = Invidious::Database::Channels.select(ucid) if response.status_code >= 500
+      raise InfoException.new("RSS feed unavailable") if channel.nil?
+      return refresh_from_videos_tab(channel)
+    end
     LOGGER.trace("fetch_channel: #{ucid} : Parsing RSS feed")
     rss = XML.parse(response.body)
 
@@ -280,18 +284,7 @@ module Invidious::Channels::Channels
         count = 0
         videos.select(SearchVideo).each do |video|
           count += 1
-          video = ChannelVideo.new({
-            id:                 video.id,
-            title:              video.title,
-            published:          video.published,
-            updated:            Time.utc,
-            ucid:               video.ucid,
-            author:             video.author,
-            length_seconds:     video.length_seconds,
-            live_now:           video.badges.live_now?,
-            premiere_timestamp: video.premiere_timestamp,
-            views:              video.views,
-          })
+          video = channel_video_from(video)
 
           # We are notified of Red videos elsewhere (PubSub), which includes a correct published date,
           # so since they don't provide a published date here we can safely ignore them.
@@ -311,5 +304,42 @@ module Invidious::Channels::Channels
 
     channel.updated = Time.utc
     return channel
+  end
+
+  private def refresh_from_videos_tab(channel : InvidiousChannel) : InvidiousChannel
+    begin
+      videos, _ = IV::Channel::Tabs.get_videos(channel)
+    rescue ex
+      LOGGER.debug("refresh_from_videos_tab: #{channel.id} : #{ex.message}")
+      raise InfoException.new("RSS feed unavailable")
+    end
+
+    videos.select(SearchVideo).first(15).each do |item|
+      next if Time.utc - item.published <= 1.minute
+
+      video = channel_video_from(item)
+      if Invidious::Database::ChannelVideos.insert_new(video)
+        Invidious::Metrics::VIDEOS_FROM_REFRESH.add(1)
+        NOTIFICATION_CHANNEL.send(VideoNotification.from_video(video))
+      end
+    end
+
+    channel.updated = Time.utc
+    channel
+  end
+
+  private def channel_video_from(video : SearchVideo) : ChannelVideo
+    ChannelVideo.new({
+      id:                 video.id,
+      title:              video.title,
+      published:          video.published,
+      updated:            Time.utc,
+      ucid:               video.ucid,
+      author:             video.author,
+      length_seconds:     video.length_seconds,
+      live_now:           video.badges.live_now?,
+      premiere_timestamp: video.premiere_timestamp,
+      views:              video.views,
+    })
   end
 end
