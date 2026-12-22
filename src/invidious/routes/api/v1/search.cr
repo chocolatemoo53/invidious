@@ -34,14 +34,9 @@ module Invidious::Routes::API::V1::Search
     query = env.params.query["q"]? || ""
 
     begin
-      client = make_client(URI.parse("https://suggestqueries-clients6.youtube.com"), force_youtube_headers: true)
-      url = "/complete/search?client=youtube&hl=en&gl=#{region}&q=#{URI.encode_www_form(query)}&gs_ri=youtube&ds=yt"
-
-      response = client.get(url).body
-      client.close
-
-      body = JSON.parse(response[19..-2]).as_a
-      suggestions = body[1].as_a[0..-2]
+      path = "/complete/search?client=firefox&ds=yt&ie=utf-8&oe=utf-8&hl=en&gl=#{region}&q=#{URI.encode_www_form(query)}"
+      body = JSON.parse(fetch_suggestions(path)).as_a
+      suggestions = body[1].as_a
 
       JSON.build do |json|
         json.object do
@@ -49,7 +44,7 @@ module Invidious::Routes::API::V1::Search
           json.field "suggestions" do
             json.array do
               suggestions.each do |suggestion|
-                json.string suggestion[0].as_s
+                json.string suggestion.as_s
               end
             end
           end
@@ -57,6 +52,25 @@ module Invidious::Routes::API::V1::Search
       end
     rescue ex
       return Errors.error_json(500, ex)
+    end
+  end
+
+  private def self.fetch_suggestions(path : String) : String
+    client = SUGGEST_POOL.checkout
+    begin
+      response = client.get(path)
+      return response.body if response.status_code == 200
+    rescue
+      client.close
+    ensure
+      SUGGEST_POOL.release(client)
+    end
+
+    fallback = make_client(SUGGEST_URL, force_youtube_headers: true)
+    begin
+      fallback.get(path).body
+    ensure
+      fallback.close
     end
   end
 

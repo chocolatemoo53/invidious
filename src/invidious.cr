@@ -122,6 +122,11 @@ YT_POOL = YoutubeConnectionPool.new(URI.parse("https://www.youtube.com"), capaci
 
 GGPHT_POOL = YoutubeConnectionPool.new(URI.parse("https://yt3.ggpht.com"), capacity: CONFIG.pool_size)
 
+SUGGEST_URL  = URI.parse("https://suggestqueries.google.com")
+SUGGEST_POOL = DB::Pool(HTTP::Client).new(DB::Pool::Options.new(initial_pool_size: 0, max_pool_size: 20, max_idle_pool_size: 20, checkout_timeout: 5.0)) do
+  make_client(SUGGEST_URL, force_youtube_headers: true, use_http_proxy: false)
+end
+
 COMPANION_POOL = [] of CompanionConnectionPool
 
 CONFIG.invidious_companion.each do |companion|
