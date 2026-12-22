@@ -2033,6 +2033,33 @@ hr {
   box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.3);
 }
 
+.card-tint {
+  --card-color: var(--card-light);
+}
+
+.dark-theme .card-tint {
+  --card-color: var(--card-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  .no-theme .card-tint {
+    --card-color: var(--card-dark);
+  }
+}
+
+.card-tint:hover {
+  background-color: var(--card-color);
+}
+
+.h-box > .card-tint {
+  border-radius: 5px;
+  transition: all 0.2s;
+}
+
+.h-box > .card-tint:hover {
+  box-shadow: 0 0 0 8px var(--card-color);
+}
+
 #player-container {
   box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.3);
 }

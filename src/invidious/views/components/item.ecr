@@ -2,10 +2,11 @@
   thin_mode = env.get("preferences").as(Preferences).thin_mode
   item_watched = !item.is_a?(SearchChannel | SearchHashtag | SearchPlaylist | InvidiousPlaylist | Category | ProblematicTimelineItem) && env.get?("user").try &.as(User).watched.index(item.id) != nil
   author_verified = item.responds_to?(:author_verified) && item.author_verified
+  card_colors = item.responds_to?(:card_colors) ? item.card_colors : nil
 -%>
 
 <div class="pure-u-1 pure-u-md-1-4">
-    <div class="h-box">
+    <div class="h-box<% if card_colors %> card-tint" style="--card-dark:<%= card_colors.dark %>;--card-light:<%= card_colors.light %><% end %>">
         <% case item when %>
         <% when SearchChannel %>
             <% if !thin_mode %>

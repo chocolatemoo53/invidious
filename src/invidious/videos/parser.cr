@@ -42,7 +42,7 @@ module Invidious::Videos::Parser
     end
 
     colors = CardColors.parse(
-      related.dig?("thumbnail", "darkColorPalette", "section4Color"),
+      related.dig?("thumbnail", "darkColorPalette", "section2Color"),
       related.dig?("thumbnail", "lightColorPalette", "section2Color")
     )
 

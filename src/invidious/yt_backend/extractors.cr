@@ -173,7 +173,7 @@ private module Parsers
       })
       colors = item_contents.dig?("expandableMetadata", "expandableMetadataRenderer", "colorData")
       video.card_colors = CardColors.parse(
-        colors.try &.dig?("darkColorPalette", "section4Color"),
+        colors.try &.dig?("darkColorPalette", "section2Color"),
         colors.try &.dig?("lightColorPalette", "section2Color")
       )
       video
@@ -773,8 +773,8 @@ private module Parsers
           badges:             VideoBadges::None,
         })
         video.card_colors = CardColors.parse(
-          item_contents.dig?("themedPalette", "darkThemePalette", "baseBackground"),
-          item_contents.dig?("themedPalette", "lightThemePalette", "baseBackground")
+          item_contents.dig?("themedPalette", "darkThemePalette", "raisedBackground"),
+          item_contents.dig?("themedPalette", "lightThemePalette", "raisedBackground")
         )
         return video
         # If it's a playlist, it's content_type would be "LOCKUP_CONTENT_TYPE_PLAYLIST"

@@ -4,11 +4,11 @@ require "../../src/invidious/feeds/categories.cr"
 
 Spectator.describe Invidious::Feeds::Categories do
   it "finds videos inside shelves, once each, with their colors" do
-    video = %({"videoRenderer": {"videoId": "abcdefghijk", "title": {"simpleText": "A"}, "expandableMetadata": {"expandableMetadataRenderer": {"colorData": {"darkColorPalette": {"section4Color": 4279832585}, "lightColorPalette": {"section2Color": 4294505713}}}}}})
+    video = %({"videoRenderer": {"videoId": "abcdefghijk", "title": {"simpleText": "A"}, "expandableMetadata": {"expandableMetadataRenderer": {"colorData": {"darkColorPalette": {"section2Color": 4281540883}, "lightColorPalette": {"section2Color": 4294505713}}}}}})
     page = JSON.parse(%({"contents": [{"richShelfRenderer": {"contents": [#{video}, #{video}]}}]})).as_h
     videos = Invidious::Feeds::Categories.parse_videos(page)
     expect(videos.map(&.id)).to eq(["abcdefghijk"])
-    expect(videos[0].card_colors.to_json).to eq(%({"dark":"#191009","light":"#f8f4f1"}))
+    expect(videos[0].card_colors.to_json).to eq(%({"dark":"#332113","light":"#f8f4f1"}))
   end
 
   it "leaves colors out when YouTube sends none" do
