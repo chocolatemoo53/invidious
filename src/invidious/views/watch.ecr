@@ -396,8 +396,7 @@ we're going to need to do it here in order to allow for translations.
 
                     <% video.related_videos.each do |rv| %>
                         <% if rv["id"]? %>
-                            <% color_dark, color_light = rv["color_dark"]?.presence, rv["color_light"]?.presence %>
-                            <div class="pure-u-1<% if color_dark && color_light %> card-tint" style="--card-dark:<%= color_dark %>;--card-light:<%= color_light %><% end %>">
+                            <div class="pure-u-1<% if !env.get("preferences").as(Preferences).thin_mode %> card-tint" style="--card-image:url(/vi/<%= rv["id"] %>/mqdefault.jpg)<% end %>">
 
                             <div class="thumbnail">
                                 <%- if !env.get("preferences").as(Preferences).thin_mode -%>

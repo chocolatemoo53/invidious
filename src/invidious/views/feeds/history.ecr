@@ -31,7 +31,7 @@
 <div class="pure-g">
     <% watched.each do |item| %>
         <div class="pure-u-1 pure-u-md-1-4">
-            <div class="h-box">
+            <div class="h-box card-tint" style="--card-image:url(/vi/<%= item %>/mqdefault.jpg)">
                 <div class="thumbnail">
                     <a style="width:100%" href="/watch?v=<%= item %>">
                         <img class="thumbnail" src="/vi/<%= item %>/mqdefault.jpg" alt="<%= I18n.translate(locale, "search_filters_type_option_video") %> <%= item %>" />
