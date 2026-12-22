@@ -672,54 +672,6 @@ span > select {
   color: #565d64;
 }
 
-@media (prefers-color-scheme: light) {
-  .no-theme a:hover,
-  .no-theme a:active,
-  .no-theme summary:hover,
-  .no-theme a:focus,
-  .no-theme summary:focus {
-    color: var(--Color6) !important;
-  }
-
-  .no-theme .pure-button-primary:hover,
-  .no-theme .pure-button-primary:focus,
-  .no-theme .pure-button-secondary:hover,
-  .no-theme .pure-button-secondary:focus {
-    color: #fff6ef !important;
-    border-color: var(--Color3) !important;
-    background-color: var(--Color1Hover) !important;
-  }
-
-  .no-theme .pure-button-secondary:not(.low-profile) {
-    color: var(--Color1);
-    background-color: #fff2;
-  }
-
-  .no-theme a,
-  .no-theme .simulated_a {
-    color: var(--Color1);
-    text-decoration: none;
-  }
-
-  .no-theme a:not([data-id]) > .icon,
-  .no-theme .pure-u-lg-1-5 > .h-box > a[href^="/watch?"],
-  .no-theme .playlist-restricted > ol > li > a {
-    color: #303030;
-  }
-
-  .no-theme footer {
-    color: #7c7c7c;
-  }
-
-  .no-theme footer a {
-    color: #7c7c7c !important;
-  }
-
-  .light-theme .pure-menu-heading {
-    color: #565d64;
-  }
-
-}
 .no-theme a:hover,
 .no-theme a:active,
 .no-theme a:focus,
@@ -2043,10 +1995,8 @@ hr {
   --card-filter: blur(40px) saturate(1.6) brightness(0.38) opacity(0.9);
 }
 
-@media (prefers-color-scheme: dark) {
-  .no-theme .card-tint {
-    --card-filter: blur(40px) saturate(1.6) brightness(0.38) opacity(0.9);
-  }
+.no-theme .card-tint {
+  --card-filter: blur(40px) saturate(1.6) brightness(0.38) opacity(0.9);
 }
 
 @supports (clip-path: inset(0)) {
@@ -2138,21 +2088,12 @@ button.simulated_a {
   border: 1px solid black;
 }
 
-@media (prefers-color-scheme: light) {
-  .no-theme .error-card {
-    border: 1px solid black;
-  }
-
-}
 .dark-theme .error-card {
   border: 1px solid #5e5e5e;
 }
 
-@media (prefers-color-scheme: dark) {
-  .no-theme .error-card {
-    border: 1px solid #5e5e5e;
-  }
-
+.no-theme .error-card {
+  border: 1px solid #5e5e5e;
 }
 #footer_buffer {
   margin-top: 12.5vh;
@@ -2409,15 +2350,6 @@ main:focus {
   outline: none !important;
 }
 
-
-@media (prefers-color-scheme: light) {
-  .no-theme {
-    --Color1Text: #B04824;
-  }
-  .no-theme span#volume-value {
-    color: #2E3440;
-  }
-}
 .navbar .index-link,
 #logo .pure-menu-heading,
 .navbar .index-link:hover {
