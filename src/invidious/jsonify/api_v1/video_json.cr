@@ -276,6 +276,10 @@ module Invidious::JSONify::APIv1
                 else
                   json.field "publishedText", ""
                 end
+
+                dark = rv["color_dark"]?.presence
+                light = rv["color_light"]?.presence
+                json.field "cardColors", dark && light ? CardColors.new(dark, light) : nil
               end
             end
           end

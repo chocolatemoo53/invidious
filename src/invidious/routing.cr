@@ -281,6 +281,8 @@ module Invidious::Routing
       # Feeds
       get "/api/v1/trending", {{ namespace }}::Feeds, :trending
       get "/api/v1/popular", {{ namespace }}::Feeds, :popular
+      get "/api/v1/categories", {{ namespace }}::Feeds, :categories
+      get "/api/v1/categories/:id", {{ namespace }}::Feeds, :category
 
       # Channels
       get "/api/v1/channels/:ucid", {{ namespace }}::Channels, :home
