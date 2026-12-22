@@ -605,16 +605,23 @@ module Invidious::Videos::Parser
       endpoint = card["endpoint"]?
       url = endpoint.try &.dig?("urlEndpoint", "url").try &.as_s
       url = URI.parse(url).query_params["q"]? || url if url && url.includes?("youtube.com/redirect?")
+      video_id = endpoint.try &.dig?("watchEndpoint", "videoId").try &.as_s
+      thumbnail = video_id ? "/vi/#{video_id}/hqdefault.jpg" : card.dig?("image", "thumbnails").try &.as_a.last?.try &.["url"]?.try &.as_s
 
       JSON::Any.new({
-        "type"       => JSON::Any.new(card["style"]?.try(&.as_s.downcase) || ""),
-        "title"      => JSON::Any.new(card["title"]?.try { |title| extract_text(title) } || ""),
-        "startMs"    => JSON::Any.new(start_ms),
-        "endMs"      => JSON::Any.new(end_ms),
-        "videoId"    => JSON::Any.new(endpoint.try &.dig?("watchEndpoint", "videoId").try &.as_s),
-        "playlistId" => JSON::Any.new(endpoint.try &.dig?("watchEndpoint", "playlistId").try &.as_s),
-        "authorId"   => JSON::Any.new(endpoint.try &.dig?("browseEndpoint", "browseId").try &.as_s),
-        "url"        => JSON::Any.new(url),
+        "type"        => JSON::Any.new(card["style"]?.try(&.as_s.downcase) || ""),
+        "title"       => JSON::Any.new(card["title"]?.try { |title| extract_text(title) } || ""),
+        "startMs"     => JSON::Any.new(start_ms),
+        "endMs"       => JSON::Any.new(end_ms),
+        "videoId"     => JSON::Any.new(video_id),
+        "playlistId"  => JSON::Any.new(endpoint.try &.dig?("watchEndpoint", "playlistId").try &.as_s),
+        "authorId"    => JSON::Any.new(endpoint.try &.dig?("browseEndpoint", "browseId").try &.as_s),
+        "url"         => JSON::Any.new(url),
+        "thumbnail"   => JSON::Any.new(thumbnail),
+        "left"        => JSON::Any.new(card["left"]?.try &.as_f? || 0.0),
+        "top"         => JSON::Any.new(card["top"]?.try &.as_f? || 0.0),
+        "width"       => JSON::Any.new(card["width"]?.try &.as_f? || 0.0),
+        "aspectRatio" => JSON::Any.new(card["aspectRatio"]?.try { |r| r.as_f? || r.as_i64?.try &.to_f } || 1.0),
       })
     end
   end

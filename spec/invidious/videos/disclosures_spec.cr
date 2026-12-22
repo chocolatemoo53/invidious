@@ -48,8 +48,8 @@ Spectator.describe "video disclosures" do
 
   it "lists the end cards with their timings" do
     player = JSON.parse(%({"endscreen":{"endscreenRenderer":{"startMs":"944813","elements":[
-      {"endscreenElementRenderer":{"style":"CHANNEL","startMs":"944813","endMs":"950549","title":{"simpleText":"Linus Tech Tips"},"endpoint":{"browseEndpoint":{"browseId":"UCXuqSBlHAE6Xw-yeJA0Tunw"}}}},
-      {"endscreenElementRenderer":{"style":"VIDEO","startMs":"944813","endMs":"950549","title":{"simpleText":"Next one"},"endpoint":{"watchEndpoint":{"videoId":"X4-p_k3EOiQ"}}}},
+      {"endscreenElementRenderer":{"style":"CHANNEL","startMs":"944813","endMs":"950549","left":0.41387916,"top":0.5728881,"width":0.15438597,"aspectRatio":1,"image":{"thumbnails":[{"url":"https://yt3.ggpht.com/a=s88"},{"url":"https://yt3.ggpht.com/a=s256"}]},"title":{"simpleText":"Linus Tech Tips"},"endpoint":{"browseEndpoint":{"browseId":"UCXuqSBlHAE6Xw-yeJA0Tunw"}}}},
+      {"endscreenElementRenderer":{"style":"VIDEO","startMs":"944813","endMs":"950549","left":0.6122807,"top":0.524545,"width":0.322807,"aspectRatio":1.7777778,"image":{"thumbnails":[{"url":"https://i.ytimg.com/vi/X4-p_k3EOiQ/hqdefault.jpg"}]},"title":{"simpleText":"Next one"},"endpoint":{"watchEndpoint":{"videoId":"X4-p_k3EOiQ"}}}},
       {"endscreenElementRenderer":{"style":"WEBSITE","startMs":"944813","endMs":"950549","title":{"simpleText":"Shop"},"endpoint":{"urlEndpoint":{"url":"https://www.youtube.com/redirect?event=endscreen&q=https%3A%2F%2Fshop.example%2Fa%3Fb%3D1"}}}},
       {"endscreenElementRenderer":{"style":"VIDEO"}}
     ]}}})).as_h
@@ -63,6 +63,11 @@ Spectator.describe "video disclosures" do
     expect(cards[1]["startMs"]).to eq(944813)
     expect(cards[1]["endMs"]).to eq(950549)
     expect(cards[2]["url"]).to eq("https://shop.example/a?b=1")
+    expect(cards[0]["thumbnail"]).to eq("https://yt3.ggpht.com/a=s256")
+    expect(cards[0]["aspectRatio"]).to eq(1.0)
+    expect(cards[1]["thumbnail"]).to eq("/vi/X4-p_k3EOiQ/hqdefault.jpg")
+    expect(cards[1]["left"]).to eq(0.6122807)
+    expect(cards[1]["width"]).to eq(0.322807)
   end
 
   it "tells a video without end cards apart from one YouTube gave no answer for" do
