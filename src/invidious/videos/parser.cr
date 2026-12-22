@@ -87,6 +87,7 @@ module Invidious::Videos::Parser
     # Fetch data from the player endpoint
     player_response = nil
     player_failed = false
+    age_restricted = false
     begin
       player_response = YoutubeAPI.player(video_id: video_id, env: env, sabr: sabr)
     rescue ex
@@ -102,6 +103,7 @@ module Invidious::Videos::Parser
     if player_response && !player_response["responseContext"]? &&
        player_response.dig?("playabilityStatus", "status").try(&.as_s?) == "ERROR"
       LOGGER.debug("extract_video_info: player backend not ready for #{video_id}: #{player_response.dig?("playabilityStatus", "reason")}")
+      age_restricted = player_response.dig?("playabilityStatus", "ageRestricted").try(&.as_bool?) || false
       player_response = nil
       player_failed = true
     end
@@ -130,6 +132,7 @@ module Invidious::Videos::Parser
         # A failed player request (e.g. companion temporarily down) must not be
         # cached as a complete record: see `Video#transient?`.
         params["transientPlayerFailure"] = JSON::Any.new(true) if player_failed
+        params["ageRestricted"] = JSON::Any.new(true) if age_restricted
         return params
       rescue ex : BrokenTubeException
         # /next has no video renderer: the video doesn't exist. Other parsing

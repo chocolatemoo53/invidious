@@ -232,6 +232,11 @@ struct Video
     return !self.live_now || self.hls_manifest_url.nil?
   end
 
+  def no_backend_streams_message : String
+    return "This backend encountered an error. Please switch backends." if !info["ageRestricted"]?.try(&.as_bool?)
+    "This video is age-restricted. YouTube only plays it for signed-in accounts, so this backend can't show it."
+  end
+
   # Whether the classic DASH player can play this video on this instance
   def dash_playable? : Bool
     !CONFIG.disabled?("dash") && !self.no_backend_streams?

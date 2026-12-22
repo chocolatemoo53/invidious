@@ -267,4 +267,13 @@ Spectator.describe "Video error accessors" do
     expect(video.unplayable_reason).to eq("Sign in to confirm your age")
     expect(video.no_backend_streams?).to be_false
   end
+
+  it "says when a video without streams is age-restricted" do
+    info = {"ageRestricted" => JSON::Any.new(true)} of String => JSON::Any
+    restricted = Video.new({id: "dQw4w9WgXcQ", info: info, updated: Time.utc})
+    other = Video.new({id: "dQw4w9WgXcQ", info: {} of String => JSON::Any, updated: Time.utc})
+
+    expect(restricted.no_backend_streams_message).to start_with("This video is age-restricted.")
+    expect(other.no_backend_streams_message).to eq("This backend encountered an error. Please switch backends.")
+  end
 end

@@ -197,7 +197,7 @@ module Invidious::Routes::Embed
     end
 
     if video.no_backend_streams? && !params.raw
-      return Errors.error_template(500, InfoException.new("This backend encountered an error. Please switch backends."))
+      return Errors.error_template(500, InfoException.new(video.no_backend_streams_message))
     end
 
     if audio_streams.empty? && !video.live_now && video.reason.nil?
