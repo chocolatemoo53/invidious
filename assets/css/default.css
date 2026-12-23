@@ -1999,6 +1999,10 @@ hr {
   --card-filter: blur(40px) saturate(1.6) brightness(0.38) opacity(0.9);
 }
 
+.card-tint .pure-g {
+  background: transparent;
+}
+
 @supports (clip-path: inset(0)) {
   .card-tint:hover::before {
     content: "";
@@ -2181,6 +2185,13 @@ button.simulated_a {
   padding: 10px;
   border: 1px solid #a0a0a0;
   border-radius: 10px;
+}
+
+.video-transcript > .transcript-toggle-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 
 .transcript-toggle-header {
