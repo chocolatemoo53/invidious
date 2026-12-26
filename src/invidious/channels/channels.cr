@@ -147,6 +147,8 @@ end
 module Invidious::Channels::Channels
   extend self
 
+  SHORTS_MAX_SECONDS = 180
+
   def get_channel(id) : InvidiousChannel
     channel = Invidious::Database::Channels.select(id)
 
@@ -218,11 +220,9 @@ module Invidious::Channels::Channels
     end
 
     LOGGER.trace("fetch_channel: #{ucid} : Extracting videos from channel RSS feed")
-    video_ids = [] of String
     short_ids = [] of String
     rss.xpath_nodes("//default:feed/default:entry", namespaces).each do |entry|
       video_id = entry.xpath_node("yt:videoId", namespaces).not_nil!.content
-      video_ids << video_id
       link = entry.xpath_node("default:link[@rel='alternate']", namespaces).try &.["href"]?
       short_ids << video_id if link.try &.includes?("/shorts/")
       title = entry.xpath_node("default:title", namespaces).not_nil!.content
@@ -282,7 +282,7 @@ module Invidious::Channels::Channels
     end
 
     Invidious::Database::ChannelVideos.insert_shorts(short_ids)
-    fill_missing_lengths(channel.id, video_ids)
+    fill_missing_lengths(channel.id)
 
     if pull_all_videos && videos_tab_available
       loop do
@@ -314,21 +314,34 @@ module Invidious::Channels::Channels
     return channel
   end
 
-  private def fill_missing_lengths(ucid : String, video_ids : Array(String))
-    missing = Invidious::Database::ChannelVideos.select_ids_without_length(video_ids)
+  private def fill_missing_lengths(ucid : String)
+    missing = Invidious::Database::ChannelVideos.select_ids_without_length(ucid)
     return if missing.empty?
 
-    playlist_id = "UU#{ucid.lchop("UC")}"
+    channel_id = ucid.lchop("UC")
     uploads = Invidious::Playlists::Playlists.extract_playlist_videos(
-      playlist_id, YoutubeAPI.browse("VL#{playlist_id}", params: "")
+      "UU#{channel_id}", YoutubeAPI.browse("VLUU#{channel_id}", params: "")
     )
 
-    uploads.each do |video|
-      next if !video.is_a?(PlaylistVideo) || video.length_seconds <= 0 || !missing.includes?(video.id)
+    filled = uploads.select(PlaylistVideo).select do |video|
+      video.length_seconds > 0 && missing.includes?(video.id)
+    end
+    unmarked = filled.select(&.length_seconds.<= SHORTS_MAX_SECONDS).map(&.id)
+    unmarked -= Invidious::Database::ChannelVideos.select_shorts(unmarked)
+    if !unmarked.empty?
+      shorts = extract_shorts_ids(YoutubeAPI.browse("VLUUSH#{channel_id}", params: ""))
+      Invidious::Database::ChannelVideos.insert_shorts(unmarked & shorts)
+    end
+
+    filled.each do |video|
       Invidious::Database::ChannelVideos.update_missing_length(video.id, video.length_seconds)
     end
   rescue ex
     LOGGER.debug("fill_missing_lengths: #{ucid} : #{ex.message}")
+  end
+
+  def extract_shorts_ids(initial_data : Hash(String, JSON::Any)) : Array(String)
+    initial_data.to_json.scan(/"reelWatchEndpoint":\{"videoId":"([\w-]{11})"/).map(&.[1]).uniq!
   end
 
   private def refresh_from_videos_tab(channel : InvidiousChannel) : InvidiousChannel
@@ -348,6 +361,8 @@ module Invidious::Channels::Channels
         NOTIFICATION_CHANNEL.send(VideoNotification.from_video(video))
       end
     end
+
+    fill_missing_lengths(channel.id)
 
     channel.updated = Time.utc
     channel

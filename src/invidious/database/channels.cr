@@ -187,15 +187,13 @@ module Invidious::Database::ChannelVideos
     return PG_DB.query_all(request, ids, as: String)
   end
 
-  def select_ids_without_length(ids : Array(String)) : Array(String)
-    return [] of String if ids.empty?
-
+  def select_ids_without_length(ucid : String) : Array(String)
     request = <<-SQL
       SELECT id FROM channel_videos
-      WHERE id = ANY($1) AND length_seconds = 0
+      WHERE ucid = $1 AND length_seconds = 0 AND published > now() - interval '1 month'
       SQL
 
-    return PG_DB.query_all(request, ids, as: String)
+    return PG_DB.query_all(request, ucid, as: String)
   end
 
   def select_notfications(ucid : String, since : Time) : Array(ChannelVideo)
