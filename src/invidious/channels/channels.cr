@@ -218,8 +218,13 @@ module Invidious::Channels::Channels
     end
 
     LOGGER.trace("fetch_channel: #{ucid} : Extracting videos from channel RSS feed")
+    video_ids = [] of String
+    short_ids = [] of String
     rss.xpath_nodes("//default:feed/default:entry", namespaces).each do |entry|
       video_id = entry.xpath_node("yt:videoId", namespaces).not_nil!.content
+      video_ids << video_id
+      link = entry.xpath_node("default:link[@rel='alternate']", namespaces).try &.["href"]?
+      short_ids << video_id if link.try &.includes?("/shorts/")
       title = entry.xpath_node("default:title", namespaces).not_nil!.content
 
       published = Time.parse_rfc3339(
@@ -276,6 +281,9 @@ module Invidious::Channels::Channels
       end
     end
 
+    Invidious::Database::ChannelVideos.insert_shorts(short_ids)
+    fill_missing_lengths(channel.id, video_ids)
+
     if pull_all_videos && videos_tab_available
       loop do
         # Keep fetching videos using the continuation token retrieved earlier
@@ -304,6 +312,23 @@ module Invidious::Channels::Channels
 
     channel.updated = Time.utc
     return channel
+  end
+
+  private def fill_missing_lengths(ucid : String, video_ids : Array(String))
+    missing = Invidious::Database::ChannelVideos.select_ids_without_length(video_ids)
+    return if missing.empty?
+
+    playlist_id = "UU#{ucid.lchop("UC")}"
+    uploads = Invidious::Playlists::Playlists.extract_playlist_videos(
+      playlist_id, YoutubeAPI.browse("VL#{playlist_id}", params: "")
+    )
+
+    uploads.each do |video|
+      next if !video.is_a?(PlaylistVideo) || video.length_seconds <= 0 || !missing.includes?(video.id)
+      Invidious::Database::ChannelVideos.update_missing_length(video.id, video.length_seconds)
+    end
+  rescue ex
+    LOGGER.debug("fill_missing_lengths: #{ucid} : #{ex.message}")
   end
 
   private def refresh_from_videos_tab(channel : InvidiousChannel) : InvidiousChannel

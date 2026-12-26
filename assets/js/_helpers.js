@@ -24,6 +24,23 @@ Math.sign = Math.sign || function(x) {
     if (!x) return x; // 0 and NaN
     return x > 0 ? 1 : -1;
 };
+if (!window.imageRetryInstalled) {
+    window.imageRetryInstalled = true;
+
+    addEventListener('error', function (e) {
+        const image = e.target;
+        if (image.nodeName !== 'IMG') return;
+
+        const source = image.getAttribute('src');
+        const retries = Number(image.getAttribute('data-retries')) || 0;
+        if (retries >= 3 || !/^\/(vi|ggpht)\//.test(source)) return;
+
+        image.setAttribute('data-retries', retries + 1);
+        setTimeout(function () {
+            image.src = source;
+        }, 1000 * Math.pow(3, retries));
+    }, true);
+}
 if (!window.hasOwnProperty('HTMLDetailsElement') && !window.hasOwnProperty('mockHTMLDetailsElement')) {
     window.mockHTMLDetailsElement = true;
     const style = 'details:not([open]) > :not(summary) {display: none}';

@@ -13,6 +13,7 @@ module Invidious::Database
 
     Invidious::Database.check_table("channels", InvidiousChannel)
     Invidious::Database.check_table("channel_videos", ChannelVideo)
+    Invidious::Database.check_table("channel_shorts")
     Invidious::Database.check_table("playlists", InvidiousPlaylist)
     Invidious::Database.check_table("playlist_videos", PlaylistVideo)
     Invidious::Database.check_table("nonces", Nonce)

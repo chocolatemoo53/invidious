@@ -80,6 +80,7 @@ struct ConfigPreferences
   property watch_history : Bool = true
   property max_results : Int32 = 40
   property notifications_only : Bool = false
+  property hide_shorts : Bool = false
   property player_style : String = "invidious"
   property quality : String = "dash"
   property quality_dash : String = "auto"

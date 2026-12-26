@@ -120,7 +120,8 @@ module Invidious::Database::ChannelVideos
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
       ON CONFLICT (id) DO UPDATE
       SET title = $2, published = $3, updated = $4, ucid = $5,
-          author = $6, length_seconds = $7, live_now = $8, #{last_items}
+          author = $6, length_seconds = COALESCE(NULLIF($7, 0), channel_videos.length_seconds),
+          live_now = $8, #{last_items}
       RETURNING (xmax=0) AS was_insert
       SQL
 
@@ -137,6 +138,28 @@ module Invidious::Database::ChannelVideos
     return PG_DB.exec(request, *video.to_tuple).rows_affected > 0
   end
 
+  def insert_shorts(ids : Array(String))
+    return if ids.empty?
+
+    request = <<-SQL
+      INSERT INTO channel_shorts
+      SELECT unnest($1::text[])
+      ON CONFLICT (id) DO NOTHING
+      SQL
+
+    PG_DB.exec(request, ids)
+  end
+
+  def update_missing_length(id : String, length_seconds : Int32)
+    request = <<-SQL
+      UPDATE channel_videos
+      SET length_seconds = $2
+      WHERE id = $1 AND length_seconds = 0
+      SQL
+
+    PG_DB.exec(request, id, length_seconds)
+  end
+
   # -------------------
   #  Select
   # -------------------
@@ -151,6 +174,28 @@ module Invidious::Database::ChannelVideos
       SQL
 
     return PG_DB.query_all(request, ids, as: ChannelVideo)
+  end
+
+  def select_shorts(ids : Array(String)) : Array(String)
+    return [] of String if ids.empty?
+
+    request = <<-SQL
+      SELECT id FROM channel_shorts
+      WHERE id = ANY($1)
+      SQL
+
+    return PG_DB.query_all(request, ids, as: String)
+  end
+
+  def select_ids_without_length(ids : Array(String)) : Array(String)
+    return [] of String if ids.empty?
+
+    request = <<-SQL
+      SELECT id FROM channel_videos
+      WHERE id = ANY($1) AND length_seconds = 0
+      SQL
+
+    return PG_DB.query_all(request, ids, as: String)
   end
 
   def select_notfications(ucid : String, since : Time) : Array(ChannelVideo)

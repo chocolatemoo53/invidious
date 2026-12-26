@@ -27,6 +27,8 @@ module Invidious::User::Users
     offset = (page - 1) * limit
 
     notifications = Invidious::Database::Users.select_notifications(user)
+    notifications -= Invidious::Database::ChannelVideos.select_shorts(notifications) if user.preferences.hide_shorts
+    shorts_filter = user.preferences.hide_shorts ? "AND NOT EXISTS (SELECT 1 FROM channel_shorts cs WHERE cs.id = cv.id) " : ""
 
     if user.preferences.notifications_only && !notifications.empty?
       # Only show notifications
@@ -54,7 +56,7 @@ module Invidious::User::Users
           videos = PG_DB.query_all("SELECT DISTINCT ON (cv.ucid) cv.* " \
                                    "FROM channel_videos cv " \
                                    "JOIN users ON cv.ucid = any(users.subscriptions) " \
-                                   "WHERE users.email = $1 AND NOT cv.id = ANY ($2::text[]) AND published > now() - interval '1 month' " \
+                                   "WHERE users.email = $1 AND NOT cv.id = ANY ($2::text[]) AND published > now() - interval '1 month' #{shorts_filter}" \
                                    "ORDER BY ucid, published DESC", user.email, user.watched, as: ChannelVideo)
         else
           # Show latest video from each channel
@@ -62,7 +64,7 @@ module Invidious::User::Users
           videos = PG_DB.query_all("SELECT DISTINCT ON (cv.ucid) cv.* " \
                                    "FROM channel_videos cv " \
                                    "JOIN users ON cv.ucid = any(users.subscriptions) " \
-                                   "WHERE users.email = $1 AND published > now() - interval '1 month' " \
+                                   "WHERE users.email = $1 AND published > now() - interval '1 month' #{shorts_filter}" \
                                    "ORDER BY ucid, published DESC", user.email, as: ChannelVideo)
         end
 
@@ -74,7 +76,7 @@ module Invidious::User::Users
           videos = PG_DB.query_all("SELECT cv.* " \
                                    "FROM channel_videos cv " \
                                    "JOIN users ON cv.ucid = any(users.subscriptions) " \
-                                   "WHERE users.email = $1 AND NOT cv.id = ANY ($2::text[]) AND published > now() - interval '1 month' " \
+                                   "WHERE users.email = $1 AND NOT cv.id = ANY ($2::text[]) AND published > now() - interval '1 month' #{shorts_filter}" \
                                    "ORDER BY published DESC LIMIT $3 OFFSET $4", user.email, user.watched, limit, offset, as: ChannelVideo)
         else
           # Sort subscriptions as normal
@@ -82,7 +84,7 @@ module Invidious::User::Users
           videos = PG_DB.query_all("SELECT cv.* " \
                                    "FROM channel_videos cv " \
                                    "JOIN users ON cv.ucid = any(users.subscriptions) " \
-                                   "WHERE users.email = $1 AND published > now() - interval '1 month' " \
+                                   "WHERE users.email = $1 AND published > now() - interval '1 month' #{shorts_filter}" \
                                    "ORDER BY published DESC LIMIT $2 OFFSET $3", user.email, limit, offset, as: ChannelVideo)
         end
       end

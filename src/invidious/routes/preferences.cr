@@ -177,6 +177,8 @@ module Invidious::Routes::PreferencesRoute
     notifications_only ||= "off"
     notifications_only = notifications_only == "on"
 
+    hide_shorts = env.params.body["hide_shorts"]? == "on"
+
     default_playlist = env.params.body["default_playlist"]?.try &.as(String)
 
     search_privacy = env.params.body["search_privacy"]?.try &.as(String)
@@ -234,6 +236,7 @@ module Invidious::Routes::PreferencesRoute
       locale:                      locale,
       max_results:                 max_results,
       notifications_only:          notifications_only,
+      hide_shorts:                 hide_shorts,
       player_style:                player_style,
       quality:                     quality,
       quality_dash:                quality_dash,

@@ -35,6 +35,7 @@ struct Preferences
   @[JSON::Field(converter: Preferences::ClampInt)]
   property max_results : Int32 = CONFIG.default_user_preferences.max_results
   property notifications_only : Bool = CONFIG.default_user_preferences.notifications_only
+  property hide_shorts : Bool = CONFIG.default_user_preferences.hide_shorts
 
   @[JSON::Field(converter: Preferences::ProcessString)]
   property player_style : String = CONFIG.default_user_preferences.player_style
