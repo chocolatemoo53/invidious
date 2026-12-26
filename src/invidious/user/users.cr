@@ -23,6 +23,8 @@ module Invidious::User::Users
   end
 
   def get_subscription_feed(user, max_results = 40, page = 1)
+    Invidious::Database::Users.update_last_seen(user) if user.updated < 1.day.ago
+
     limit = max_results.clamp(0, MAX_ITEMS_PER_PAGE)
     offset = (page - 1) * limit
 

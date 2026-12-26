@@ -164,6 +164,16 @@ module Invidious::Database::Users
     PG_DB.exec(request, channel_id)
   end
 
+  def update_last_seen(user : User)
+    request = <<-SQL
+      UPDATE users
+      SET updated = now()
+      WHERE email = $1
+      SQL
+
+    PG_DB.exec(request, user.email)
+  end
+
   def update_preferences(user : User)
     request = <<-SQL
       UPDATE users
