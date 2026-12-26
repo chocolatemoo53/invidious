@@ -11,6 +11,26 @@ enum VideoBadges
   ClosedCaptions
 end
 
+struct CardColors
+  include JSON::Serializable
+
+  getter dark : String
+  getter light : String
+
+  def initialize(@dark, @light)
+  end
+
+  def self.parse(dark : JSON::Any?, light : JSON::Any?) : self?
+    dark_color = dark.try &.as_i64?
+    light_color = light.try &.as_i64?
+    new(hex(dark_color), hex(light_color)) if dark_color && light_color
+  end
+
+  private def self.hex(color : Int64) : String
+    "##{(color & 0xffffff).to_s(16).rjust(6, '0')}"
+  end
+end
+
 struct SearchVideo
   include DB::Serializable
 
@@ -26,6 +46,9 @@ struct SearchVideo
   property author_verified : Bool
   property author_thumbnail : String?
   property badges : VideoBadges
+
+  @[DB::Field(ignore: true)]
+  property card_colors : CardColors? = nil
 
   def to_xml(auto_generated, query_params, xml : XML::Builder)
     query_params["v"] = self.id
@@ -133,6 +156,7 @@ struct SearchVideo
       json.field "isVr360", self.badges.vr360?
       json.field "is3d", self.badges.three_d?
       json.field "hasCaptions", self.badges.closed_captions?
+      json.field "cardColors", self.card_colors
     end
   end
 
