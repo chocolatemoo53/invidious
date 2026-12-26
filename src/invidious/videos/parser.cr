@@ -41,11 +41,6 @@ module Invidious::Videos::Parser
       published = nil
     end
 
-    colors = CardColors.parse(
-      related.dig?("thumbnail", "darkColorPalette", "section2Color"),
-      related.dig?("thumbnail", "lightColorPalette", "section2Color")
-    )
-
     # TODO: when refactoring video types, make a struct for related videos
     # or reuse an existing type, if that fits.
     return {
@@ -57,8 +52,6 @@ module Invidious::Videos::Parser
       "short_view_count" => JSON::Any.new(short_view_count || "0"),
       "author_verified"  => JSON::Any.new(author_verified),
       "published"        => JSON::Any.new(published || ""),
-      "color_dark"       => JSON::Any.new(colors.try(&.dark) || ""),
-      "color_light"      => JSON::Any.new(colors.try(&.light) || ""),
     }
   end
 

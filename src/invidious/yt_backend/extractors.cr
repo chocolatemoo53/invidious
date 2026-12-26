@@ -157,7 +157,7 @@ private module Parsers
         end
       end
 
-      video = SearchVideo.new({
+      SearchVideo.new({
         title:              title,
         id:                 video_id,
         author:             author,
@@ -171,12 +171,6 @@ private module Parsers
         author_thumbnail:   author_thumbnail,
         badges:             badges,
       })
-      colors = item_contents.dig?("expandableMetadata", "expandableMetadataRenderer", "colorData")
-      video.card_colors = CardColors.parse(
-        colors.try &.dig?("darkColorPalette", "section2Color"),
-        colors.try &.dig?("lightColorPalette", "section2Color")
-      )
-      video
     end
 
     def self.parser_name
@@ -758,7 +752,7 @@ private module Parsers
           author = metadata_rows.try &.first?.try &.dig?("metadataParts", 0, "text", "content").try &.as_s.strip if author_id
         end
 
-        video = SearchVideo.new({
+        return SearchVideo.new({
           title:              title,
           id:                 video_id,
           author:             author || author_fallback.name,
@@ -772,11 +766,6 @@ private module Parsers
           author_thumbnail:   nil,
           badges:             VideoBadges::None,
         })
-        video.card_colors = CardColors.parse(
-          item_contents.dig?("themedPalette", "darkThemePalette", "raisedBackground"),
-          item_contents.dig?("themedPalette", "lightThemePalette", "raisedBackground")
-        )
-        return video
         # If it's a playlist, it's content_type would be "LOCKUP_CONTENT_TYPE_PLAYLIST"
         # If it's a podcast, it's content_type would be "LOCKUP_CONTENT_TYPE_PODCAST"
         # Playlist and Podcasts structures are quite similar, so we can use the same logic
