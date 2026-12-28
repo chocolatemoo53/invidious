@@ -741,6 +741,41 @@ if (video_data.params.quality === 'dash') {
     });
 }
 
+if (video_data.params.quality === 'dash' && !video_data.live_now) {
+    player.ready(function () {
+        var lastActivity = Date.now();
+        var restarts = 0;
+        var watched = null;
+
+        function active() { lastActivity = Date.now(); }
+
+        player.on(['seeking', 'play', 'loadstart'], active);
+        player.on('playing', function () {
+            active();
+            restarts = 0;
+        });
+
+        setInterval(function () {
+            var tech = player.tech(true);
+            var controller = tech && tech.vhs && tech.vhs.playlistController_;
+            if (!controller) return;
+            if (controller !== watched) {
+                watched = controller;
+                controller.mainSegmentLoader_.on('progress', active);
+                controller.audioSegmentLoader_.on('progress', active);
+            }
+            if (player.paused() || player.ended() || player.readyState() === 0 || player.readyState() > 2) {
+                active();
+                return;
+            }
+            if (Date.now() - lastActivity < Math.min(8000 * Math.pow(2, restarts), 30000)) return;
+            restarts++;
+            console.warn('Video stopped loading, restarting the download');
+            player.currentTime(player.currentTime());
+        }, 1000);
+    });
+}
+
 (function () {
     var switchKey = 'backend_switched_' + video_data.id;
     var failures = 0;
