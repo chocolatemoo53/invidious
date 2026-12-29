@@ -637,6 +637,63 @@ if (!window.SourceBuffer && window.ManagedSourceBuffer) window.SourceBuffer = wi
 
 var player = videojs('player', options);
 
+var pageOpenedAt = Date.now();
+var loadFailures = 0;
+var lastLoadFailure = 0;
+var loadRetryTimer = null;
+var reportLoadFailure = null;
+
+function linkExpired(playlist) {
+    var segment = playlist.sidx || (playlist.segments && playlist.segments[0]);
+    var expire = /[?&/]expire[=/](\d+)/.exec((segment && segment.resolvedUri) || '');
+    return Boolean(expire) && expire[1] * 1000 < Date.now();
+}
+
+function wasRefused(error) {
+    var details = error.metadata || {};
+    var status = error.status || details.status || 0;
+    return status === 403 || status >= 500 || details.errorType === 'networkrequestfailed';
+}
+
+function reloadExpiredPage() {
+    if (Date.now() - pageOpenedAt < 600000) return false;
+    pageOpenedAt = Date.now();
+    var url = video_data.live_now ? new URL(location.href) : addCurrentTimeToURL(location.href);
+    if (!player.paused()) url.searchParams.set('autoplay', '1');
+    location.replace(url);
+    return true;
+}
+
+player.on(['loadstart', 'loadedmetadata'], function () {
+    var vhs = player.tech(true).vhs;
+    var controller = vhs && vhs.playlistController_;
+    if (!controller || controller.slowsRetries) return;
+    controller.slowsRetries = true;
+    var excludePlaylist = controller.excludePlaylist;
+    controller.excludePlaylist = function (options) {
+        var self = this;
+        var error = options.error || {};
+        var playlist = options.playlistToExclude || this.mainPlaylistLoader_.media();
+        if (!playlist || error.reason || options.playlistExclusionDuration !== undefined) {
+            return excludePlaylist.call(this, options);
+        }
+        if (linkExpired(playlist) && reloadExpiredPage()) return;
+
+        if (Date.now() - lastLoadFailure > 60000) loadFailures = 0;
+        lastLoadFailure = Date.now();
+        loadFailures++;
+        if (reportLoadFailure && wasRefused(error)) reportLoadFailure();
+
+        var retry = function () {
+            var current = player.tech(true) && player.tech(true).vhs;
+            if (!current || current.playlistController_ !== self) return;
+            excludePlaylist.call(self, Object.assign({}, options, { playlistToExclude: playlist }));
+        };
+        if (loadFailures <= 3) return retry();
+        clearTimeout(loadRetryTimer);
+        loadRetryTimer = setTimeout(retry, Math.min(1000 * Math.pow(2, loadFailures - 4), 30000));
+    };
+});
 
 player.on('loadedmetadata', function () {
     var vhs = player.tech(true).vhs;
@@ -826,9 +883,14 @@ if (video_data.params.quality === 'dash' && !video_data.live_now) {
 
     videojs.Vhs.xhr.onResponse(function (request, error, response) {
         var status = response ? response.statusCode : 0;
-        if (status === 403 || status >= 500) failed();
-        else if (status >= 200 && status < 300) failures = 0;
+        var isVideo = Boolean(request && request.uri) && request.uri.includes('videoplayback');
+        if (!isVideo && (status === 403 || status >= 500)) failed();
+        else if (status >= 200 && status < 300) {
+            failures = 0;
+            if (Date.now() - lastLoadFailure > 10000) loadFailures = 0;
+        }
     });
+    reportLoadFailure = failed;
 
     player.on('error', function () {
         var error = player.error();
