@@ -459,6 +459,10 @@ input[type="search"]::-webkit-search-cancel-button {
     width: 75%;
   }
 
+  .searchbar input[type="search"] {
+    padding-left: calc(0.6em + 40px);
+  }
+
   h1 {
     font-size: 1.25em;
   }
