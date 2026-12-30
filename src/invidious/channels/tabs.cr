@@ -9,6 +9,10 @@ module Invidious::Channel::Tabs
   # an author name and ucid directly (e.g in RSS feeds).
   # TODO: figure out how to get rid of that
   def get_videos(channel : AboutChannel, *, continuation : String? = nil, sort_by = "newest")
+    if channel.auto_generated && continuation.nil?
+      return extract_items(browse_recent_cached(channel.ucid), channel.author, channel.ucid)
+    end
+
     return get_videos(
       channel.author, channel.ucid,
       continuation: continuation, sort_by: sort_by
@@ -35,12 +39,22 @@ module Invidious::Channel::Tabs
   VIDEOS_CACHE_SECONDS = 600
 
   def get_videos_cached(channel : AboutChannel, *, continuation : String? = nil, sort_by = "newest")
+    if channel.auto_generated && continuation.nil?
+      return extract_items(browse_recent_cached(channel.ucid), channel.author, channel.ucid)
+    end
+
     continuation ||= make_initial_videos_ctoken(channel.ucid, sort_by)
     return extract_items(browse_videos_cached(continuation), channel.author, channel.ucid)
   end
 
   def prefetch_videos(ucid : String, sort_by : String)
     browse_videos_cached(make_initial_videos_ctoken(ucid, sort_by))
+  end
+
+  private def browse_recent_cached(ucid : String)
+    Invidious::ResponseCache.fetch("channel_recent:#{ucid}", VIDEOS_CACHE_SECONDS) do
+      YoutubeAPI.browse(browse_id: ucid, params: "EgZyZWNlbnQ%3D")
+    end
   end
 
   private def browse_videos_cached(continuation : String)
