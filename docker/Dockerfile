@@ -1,8 +1,24 @@
-FROM --platform=linux/amd64 git.nadeko.net/fijxu/84codes-crystal-openssl:1.22.3 AS dependabot-crystal
+ARG OPENSSL_VERSION='4.1.1'
+ARG OPENSSL_SHA256='cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62'
+
+FROM --platform=linux/amd64 84codes/crystal:1.22.3-alpine AS dependabot-crystal
+
+FROM dependabot-crystal AS openssl-builder
+RUN apk add --no-cache curl perl linux-headers
+ARG OPENSSL_VERSION
+ARG OPENSSL_SHA256
+RUN curl -fsSL --retry 5 "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz" -o /openssl.tar.gz && \
+    echo "${OPENSSL_SHA256}  /openssl.tar.gz" | sha256sum -c && \
+    mkdir /openssl && \
+    tar -xzf /openssl.tar.gz -C /openssl --strip-components=1
+RUN cd /openssl && ./Configure --openssldir=/etc/ssl no-apps no-shared no-tests && make -j$(nproc)
 
 FROM dependabot-crystal AS builder
 
 RUN apk add --no-cache sqlite-static yaml-static
+RUN apk del openssl-dev openssl-libs-static
+COPY --from=openssl-builder /openssl /openssl
+ENV PKG_CONFIG_PATH=/openssl
 
 ARG release
 ARG gcry
