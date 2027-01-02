@@ -1686,6 +1686,11 @@ div.watched-indicator {
 
 div.watched-overlay {
   background-color: var(--Color1Watched);
+  transition: opacity 0.2s;
+}
+
+.pure-u-md-1-4 > .h-box:hover div.watched-overlay {
+  opacity: 0;
 }
 
 div.watched-indicator {
