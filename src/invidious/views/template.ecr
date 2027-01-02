@@ -1,7 +1,7 @@
 <%
   preferences = env.get("preferences").as(Preferences)
   locale = preferences.locale
-  dark_mode = preferences.dark_mode
+  dark_mode = Invidious::User::Converters::THEMES.has_key?(preferences.dark_mode) ? preferences.dark_mode : ""
   params = Invidious::Videos.process_video_params(env.params.query, preferences)
 %>
 <!DOCTYPE html>

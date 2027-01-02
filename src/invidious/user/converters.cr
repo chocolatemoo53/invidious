@@ -2,17 +2,17 @@ module Invidious::User::Converters
   extend self
 
   THEMES = {
-    ""          => "gray",
-    "dark"      => "black",
-    "light"     => "white",
-    "red"       => "red",
-    "yellow"    => "yellow",
-    "green"     => "green",
-    "blue"      => "blue",
-    "pink"      => "pink",
-    "brown"     => "brown",
-    "blue-gray" => "blue_gray",
-    "cream"     => "cream",
+    ""              => "gray",
+    "dark"          => "black",
+    "light"         => "white",
+    "high-contrast" => "high_contrast",
+    "red"           => "red",
+    "yellow"        => "yellow",
+    "green"         => "green",
+    "blue"          => "blue",
+    "pink"          => "pink",
+    "brown"         => "brown",
+    "cream"         => "cream",
   }
 
   def theme_class(theme)

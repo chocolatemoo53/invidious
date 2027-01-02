@@ -17,7 +17,8 @@ Spectator.describe Invidious::User::Converters do
     expect(described_class.theme_class("")).to eq("no-theme")
     expect(described_class.theme_class("dark")).to eq("dark-theme")
     expect(described_class.theme_class("light")).to eq("light-theme")
-    expect(described_class.theme_class("blue-gray")).to eq("dark-theme colored-theme blue-gray-theme")
+    expect(described_class.theme_class("high-contrast")).to eq("dark-theme colored-theme high-contrast-theme")
+    expect(described_class.theme_class("blue-gray")).to eq("no-theme")
     expect(described_class.theme_class("cream")).to eq("light-theme colored-theme cream-theme")
     expect(described_class.theme_class("\"><script>")).to eq("no-theme")
   end

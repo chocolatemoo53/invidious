@@ -1622,6 +1622,7 @@ input[type="radio"]:checked:before {
 
 .pure-u-lg-1-5 #continue {
   margin-left: 3px;
+  border: 1px solid #808080;
 }
 
 input[type="checkbox"]:checked,
@@ -2685,20 +2686,24 @@ fieldset {
   --on-accent: #FFFFFF;
 }
 
-.blue-gray-theme {
-  --bg: #2E3440;
-  --field: #3B4252;
-  --raised: #434C5E;
-  --line: #5B667D;
-  --text: #D8DEE9;
-  --text-strong: #ECEFF4;
-  --link: #88C0D0;
-  --link-hover: #A3D0DC;
-  --accent: #88C0D0;
-  --accent-hover: #A3D0DC;
-  --accent-text: #88C0D0;
-  --accent-soft: rgba(136, 192, 208, 0.4);
-  --on-accent: #2E3440;
+.high-contrast-theme {
+  --bg: #000000;
+  --field: #000000;
+  --raised: #1F1F1F;
+  --line: #FFFFFF;
+  --text: #FFFFFF;
+  --text-strong: #FFFFFF;
+  --link: #FFFF00;
+  --link-hover: #FFFFFF;
+  --accent: #FFFF00;
+  --accent-hover: #FFFFFF;
+  --accent-text: #FFFF00;
+  --accent-soft: rgba(0, 0, 0, 0.6);
+  --on-accent: #000000;
+}
+
+.high-contrast-theme .card-tint {
+  --card-filter: brightness(0);
 }
 
 .cream-theme {
@@ -2746,6 +2751,13 @@ fieldset {
   background: var(--bg);
   border: 1px solid #808080;
   border-radius: 8px;
+}
+
+@media (min-width: 48em) {
+  .theme-menu > ul {
+    left: auto;
+    right: 0;
+  }
 }
 
 .theme-menu a {
