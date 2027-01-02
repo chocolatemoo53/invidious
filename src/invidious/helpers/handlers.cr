@@ -131,7 +131,7 @@ class APIHandler < Kemal::Handler
     env.response.headers["Access-Control-Allow-Origin"] = "*" if only_match?(env)
 
     if env.request.method == "OPTIONS" && only_match?(env)
-      env.response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, DELETE, OPTIONS"
+      env.response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
       env.response.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
       env.response.status_code = 204
       return

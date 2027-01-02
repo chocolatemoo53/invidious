@@ -143,6 +143,7 @@ module Invidious::Routes::Account
     Invidious::Database::Users.update_username(user, new_username.to_s)
     Invidious::Database::Users.update_user_session_id(user, new_username.to_s)
     Invidious::Database::Users.update_user_playlists_author(user, new_username.to_s)
+    Invidious::Database::UserData.update_email(user.email, new_username.to_s)
 
     env.redirect referer
   end
@@ -193,6 +194,7 @@ module Invidious::Routes::Account
     end
 
     Invidious::Database::Users.delete(user)
+    Invidious::Database::UserData.delete_all(user.email)
     Invidious::Database::SessionIDs.delete(email: user.email)
 
     env.request.cookies.each do |cookie|
