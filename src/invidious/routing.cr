@@ -317,6 +317,7 @@ module Invidious::Routing
       # Authenticated
 
       get "/api/v1/auth/whoami", {{ namespace }}::Authenticated, :whoami
+      get "/api/v1/auth/username", {{ namespace }}::Authenticated, :get_username
       get "/api/v1/auth/preferences", {{ namespace }}::Authenticated, :get_preferences
       post "/api/v1/auth/preferences", {{ namespace }}::Authenticated, :set_preferences
 
@@ -344,6 +345,12 @@ module Invidious::Routing
       get "/api/v1/auth/tokens", {{ namespace }}::Authenticated, :get_tokens
       post "/api/v1/auth/tokens/register", {{ namespace }}::Authenticated, :register_token
       post "/api/v1/auth/tokens/unregister", {{ namespace }}::Authenticated, :unregister_token
+
+      get "/api/v1/auth/data", {{ namespace }}::UserData, :list
+      delete "/api/v1/auth/data", {{ namespace }}::UserData, :clear
+      get "/api/v1/auth/data/:key", {{ namespace }}::UserData, :get
+      put "/api/v1/auth/data/:key", {{ namespace }}::UserData, :set
+      delete "/api/v1/auth/data/:key", {{ namespace }}::UserData, :delete
 
       if CONFIG.enable_user_notifications
         get "/api/v1/auth/notifications", {{ namespace }}::Authenticated, :notifications

@@ -17,6 +17,12 @@ module Invidious::Routes::API::V1::Authenticated
     {id: OpenSSL::HMAC.hexdigest(:sha256, HMAC_KEY, "whoami:#{user.email}")}.to_json
   end
 
+  def self.get_username(env)
+    env.response.content_type = "application/json"
+    user = env.get("user").as(User)
+    {username: user.email}.to_json
+  end
+
   def self.get_preferences(env)
     env.response.content_type = "application/json"
     user = env.get("user").as(User)
