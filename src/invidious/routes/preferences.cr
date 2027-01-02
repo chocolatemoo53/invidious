@@ -153,7 +153,7 @@ module Invidious::Routes::PreferencesRoute
     locale ||= CONFIG.default_user_preferences.locale
 
     dark_mode = env.params.body["dark_mode"]?.try &.as(String)
-    dark_mode ||= CONFIG.default_user_preferences.dark_mode
+    dark_mode = CONFIG.default_user_preferences.dark_mode if !Invidious::User::Converters::THEMES.has_key?(dark_mode)
 
     thin_mode = env.params.body["thin_mode"]?.try &.as(String)
     thin_mode ||= "off"
@@ -317,6 +317,8 @@ module Invidious::Routes::PreferencesRoute
 
   def self.toggle_theme(env)
     locale = env.get("preferences").as(Preferences).locale
+    theme = env.params.query["theme"]?
+    theme = nil if !Invidious::User::Converters::THEMES.has_key?(theme)
     referer = get_referer(env, unroll: false)
 
     redirect = env.params.query["redirect"]?
@@ -326,23 +328,13 @@ module Invidious::Routes::PreferencesRoute
     if user = env.get? "user"
       user = user.as(User)
 
-      case user.preferences.dark_mode
-      when "dark"
-        user.preferences.dark_mode = "light"
-      else
-        user.preferences.dark_mode = "dark"
-      end
+      user.preferences.dark_mode = theme || (user.preferences.dark_mode == "dark" ? "light" : "dark")
 
       Invidious::Database::Users.update_preferences(user)
     else
       preferences = env.get("preferences").as(Preferences)
 
-      case preferences.dark_mode
-      when "dark"
-        preferences.dark_mode = "light"
-      else
-        preferences.dark_mode = "dark"
-      end
+      preferences.dark_mode = theme || (preferences.dark_mode == "dark" ? "light" : "dark")
 
       env.response.cookies["PREFS"] = Invidious::User::Cookies.prefs(env.request.headers["Host"], preferences)
     end

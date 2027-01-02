@@ -210,8 +210,8 @@
             <div class="pure-control-group">
                 <label for="dark_mode"><%= I18n.translate(locale, "preferences_dark_mode_label") %></label>
                 <select name="dark_mode" id="dark_mode">
-                    <% {"", "light", "dark"}.each do |option| %>
-                        <option value="<%= option %>" <% if preferences.dark_mode == option %> selected <% end %>><%= I18n.translate(locale, option.blank? ? "auto" : option) %></option>
+                    <% Invidious::User::Converters::THEMES.each do |option, color| %>
+                        <option value="<%= option %>" <% if preferences.dark_mode == option %> selected <% end %>><%= I18n.translate(locale, "theme_#{color}") %></option>
                     <% end %>
                 </select>
             </div>

@@ -379,7 +379,7 @@ video.video-js {
 .social-btn:focus-visible {
   background: var(--Color1, rgba(255, 255, 255, 0.15));
   border-color: transparent;
-  color: #fff;
+  color: var(--on-accent, #fff);
 }
 
 .vjs-menu-button-popup .vjs-menu .vjs-menu-content {

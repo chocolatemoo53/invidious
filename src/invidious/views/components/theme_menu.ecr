@@ -1,0 +1,14 @@
+<details id="theme_menu" class="theme-menu">
+    <summary class="pure-menu-heading" title="<%= I18n.translate(locale, "toggle_theme") %>" aria-label="<%= I18n.translate(locale, "toggle_theme") %>">
+        <i aria-hidden="true" class="icon ion-ios-color-palette"></i>
+    </summary>
+    <ul>
+        <% Invidious::User::Converters::THEMES.each do |theme, color| %>
+            <li>
+                <a href="/toggle_theme?theme=<%= theme %>&referer=<%= env.get?("current_page") %>" data-theme="<%= theme %>" data-class="<%= Invidious::User::Converters.theme_class(theme) %>" <% if theme == dark_mode %>aria-current="true"<% end %>>
+                    <span aria-hidden="true" class="theme-swatch <%= Invidious::User::Converters.theme_class(theme) %>"></span><%= I18n.translate(locale, "theme_#{color}") %>
+                </a>
+            </li>
+        <% end %>
+    </ul>
+</details>

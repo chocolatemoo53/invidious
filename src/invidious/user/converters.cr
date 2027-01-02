@@ -1,16 +1,41 @@
 module Invidious::User::Converters
   extend self
 
+  THEMES = {
+    ""          => "gray",
+    "dark"      => "black",
+    "light"     => "white",
+    "red"       => "red",
+    "yellow"    => "yellow",
+    "green"     => "green",
+    "blue"      => "blue",
+    "pink"      => "pink",
+    "brown"     => "brown",
+    "blue-gray" => "blue_gray",
+    "cream"     => "cream",
+  }
+
+  def theme_class(theme)
+    case theme
+    when "dark", "light"
+      "#{theme}-theme"
+    when "cream"
+      "light-theme colored-theme cream-theme"
+    when .in?(THEMES.keys.reject(&.empty?))
+      "dark-theme colored-theme #{theme}-theme"
+    else
+      "no-theme"
+    end
+  end
+
   def convert_theme(theme)
     case theme
     when "true"
       "dark"
     when "false"
       "light"
-    when "", nil
-      nil
     else
-      theme
+      theme.presence if THEMES.has_key?(theme)
     end
   end
 end
